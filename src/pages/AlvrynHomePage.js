@@ -1,495 +1,155 @@
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
 import React, { useState, useEffect } from "react";
-import { ProductLanding } from "../ProductExperience";
 import { COMPANY_EMAIL, COMPANY_GMAIL_URL } from "../companyContact.js";
 
-/* ─── CSS ─────────────────────────────────────────────────────────────────── */
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Poiret+One&display=swap');
+:root{--ink:#0a0a0a;--paper:#fff;--blue:#292826;--amber:#D9743C;--amber-line:rgba(217,116,60,.32);
+--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--display:'Bricolage Grotesque',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);max-width:100vw}
+#panel-wrap{position:fixed;inset:0;z-index:100;pointer-events:none}
+#panel-svg{width:100%;height:100%;display:block}
+#wordmark-wrap{position:fixed;inset:0;z-index:101;display:flex;align-items:center;justify-content:center;pointer-events:none;
+transition:transform 1.5s cubic-bezier(.65,0,.35,1);will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+#wordmark{font-weight:500;font-family:'Poiret One',sans-serif;letter-spacing:.14em;font-size:clamp(18px,3vw,25px);color:#fff;white-space:nowrap;
+text-transform:uppercase;clip-path:inset(0 100% 0 0);transition:clip-path 4s linear}
+#corner-icon{position:fixed;top:24px;left:28px;z-index:103;width:30px;height:30px;opacity:0;pointer-events:none;transition:opacity .5s ease}
+#corner-icon.visible{opacity:1;pointer-events:auto;cursor:pointer}
+#corner-icon svg{width:100%;height:100%}
+.extract-clone{position:fixed;z-index:104;font-family:'Poiret One',sans-serif;font-weight:500;color:#fff;pointer-events:none;text-transform:uppercase;will-change:transform,opacity}
+#corner-nav-trigger{position:fixed;top:0;left:0;width:220px;height:80px;z-index:99;opacity:0;pointer-events:none}
+#corner-nav-trigger.active{pointer-events:auto}
+#corner-nav-links{position:fixed;top:22px;left:70px;z-index:103;display:flex;align-items:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#corner-nav-links.active{opacity:1;pointer-events:auto}
+#corner-nav-links button{font-family:var(--sans);font-size:12px;font-weight:500;color:rgba(10,10,10,.62);background:none;border:none;cursor:pointer;transition:color .25s;white-space:nowrap}
+#corner-nav-links button:hover{color:var(--ink)}
+#nav-trigger{position:fixed;top:0;left:0;right:0;height:130px;z-index:99;opacity:0;pointer-events:none}
+#nav-links{position:fixed;top:0;left:0;right:0;z-index:102;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.16,1,.3,1)}
+#nav-links.active{pointer-events:auto}
+.nav-group{display:flex;align-items:center;gap:26px}
+.nav-group button{font-family:var(--sans);font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.72);background:none;border:none;cursor:pointer;transition:color .25s;white-space:nowrap}
+.nav-group button:hover{color:#fff}
+.nav-spacer{width:150px;flex-shrink:0}
+#greeting{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1.4s cubic-bezier(.16,1,.3,1);background:#fff}
+#greeting span{font-size:clamp(15px,1.6vw,18px);color:rgba(10,10,10,.55)}
+#content{opacity:0;transition:opacity 1.3s cubic-bezier(.16,1,.3,1)}
+#content.in{opacity:1}
 
-:root{
-  --ink:#0a0a0a;
-  --paper:#ffffff;
-  --blue:#292826;
-  --blue-dim: rgba(91,110,232,0.10);
-  --blue-line: rgba(91,110,232,0.32);
-  --amber:#D9743C;
-  --amber-dim: rgba(217,116,60,0.10);
-  --amber-line: rgba(217,116,60,0.32);
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --display: 'Bricolage Grotesque', sans-serif;
-}
-*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-html{ scroll-behavior:smooth; }
-body{
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--sans);
-  /* No overflow-x here on purpose — setting it on html/body is a known
-     iOS Safari bug that breaks position:fixed elements, causing them to
-     scroll away instead of staying pinned. Prevent stray horizontal
-     overflow at the source (elements themselves) instead. */
-  max-width:100vw;
-}
+.thesis{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 6%}
+.thesis h1{font-family:var(--display);font-weight:600;font-size:clamp(32px,5.4vw,64px);line-height:1.12;letter-spacing:-.02em;max-width:820px}
+.thesis .sub{display:block;margin-top:20px;font-family:var(--display);font-weight:400;font-size:clamp(17px,2vw,22px);line-height:1.5;color:rgba(10,10,10,.5);letter-spacing:0;max-width:560px;margin-left:auto;margin-right:auto}
+.hero-actions{margin-top:38px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--sans);font-size:14px;font-weight:600;border-radius:100px;padding:14px 30px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .3s,background .3s,color .3s}
+.btn.solid{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.btn.solid:hover{background:var(--blue);transform:translateY(-2px)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid rgba(10,10,10,.25)}
+.btn.line:hover{border-color:var(--ink);transform:translateY(-2px)}
+.scroll-cue{margin-top:56px;width:14px;height:40px;border-radius:8px;border:1px solid rgba(10,10,10,.16);position:relative;opacity:0;transition:opacity 1s ease .4s}
+.scroll-cue.in{opacity:1}
+.scroll-cue .drip{position:absolute;left:50%;top:6px;width:4px;height:4px;border-radius:50%;background:rgba(10,10,10,.5);transform:translateX(-50%);animation:drip 1.8s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes drip{0%{top:6px;opacity:1}70%{top:26px;opacity:1}100%{top:26px;opacity:0}}
+.motion-strip{height:130px;display:flex;align-items:center;overflow:hidden;border-top:1px solid rgba(10,10,10,.06);border-bottom:1px solid rgba(10,10,10,.06)}
+.motion-track{display:flex;align-items:center;gap:64px;animation:marquee 48s linear infinite}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.glyph{flex-shrink:0;width:34px;height:34px;opacity:.45;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 
-/* ══ INTRO PANEL — rendered as a direct SVG path, not CSS clip-path.
-   clip-path:path() has patchy support in mobile/in-app browsers, where
-   it silently fails and shows an unclipped black box. Drawing the shape
-   directly and tweening its coordinates in JS works everywhere. ══ */
-#panel-wrap{
-  position:fixed; top:0; left:0; right:0; bottom:0; z-index:100;
-  pointer-events:none;
-}
-#panel-svg{ width:100%; height:100%; display:block; }
-#wordmark-wrap{
-  position:fixed; top:0; left:0; right:0; bottom:0; z-index:101;
-  display:flex; align-items:center; justify-content:center;
-  pointer-events:none;
-  transition: transform 1.5s cubic-bezier(0.65,0,0.35,1);
-  will-change: transform;
-  /* Forces a stable GPU compositing layer — without this, fixed-position
-     elements can intermittently vanish during momentum scrolling on iOS. */
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-#wordmark{
-  font-weight:500;
-  font-family:'Poiret One', sans-serif;
-  letter-spacing:0.14em;
-  font-size: clamp(18px, 3vw, 25px);
-  color:#ffffff;
-  white-space:nowrap;
-  text-transform:uppercase;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 4s linear;
-}
+.section{padding:130px 6%}
+.inner{max-width:1080px;margin:0 auto}
+.section h2{font-family:var(--display);font-weight:600;font-size:clamp(28px,3.6vw,46px);letter-spacing:-.015em;max-width:640px;margin-bottom:16px}
+.section .lead{font-size:15px;line-height:1.7;color:rgba(10,10,10,.55);max-width:520px;margin-bottom:56px}
+.service{display:grid;grid-template-columns:1fr 1.4fr;gap:40px;padding:34px 0;border-top:1px solid rgba(10,10,10,.1)}
+.service:last-child{border-bottom:1px solid rgba(10,10,10,.1)}
+.service h3{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.005em}
+.service p{font-size:14.5px;line-height:1.75;color:rgba(10,10,10,.55)}
+.service small{display:block;margin-top:12px;font-size:12.5px;color:rgba(10,10,10,.4)}
+.process{background:var(--ink);color:#fff}
+.process .lead{color:rgba(255,255,255,.55)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:28px;counter-reset:s}
+.step{border-top:1px solid rgba(255,255,255,.2);padding-top:18px;counter-increment:s}
+.step::before{content:counter(s);font-family:var(--display);font-size:13px;color:var(--amber);display:block;margin-bottom:12px}
+.step b{display:block;font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:8px}
+.step span{font-size:13px;line-height:1.6;color:rgba(255,255,255,.5)}
+.role{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:30px 0;border-top:1px solid rgba(10,10,10,.12)}
+.role:last-of-type{border-bottom:1px solid rgba(10,10,10,.12)}
+.role h3{font-family:var(--display);font-weight:600;font-size:21px;margin-bottom:6px}
+.role p{font-size:13.5px;color:rgba(10,10,10,.5);line-height:1.6;max-width:520px}
+.role .meta{font-size:12px;color:rgba(10,10,10,.4);margin-top:8px}
+.soon{font-size:12px;font-weight:600;color:var(--amber);border:1px solid var(--amber-line);border-radius:100px;padding:9px 18px;white-space:nowrap}
+.careers-note{margin-top:28px;font-size:13.5px;color:rgba(10,10,10,.55);line-height:1.7;max-width:560px}
+.careers-note a,.modal-body a{color:var(--ink)}
+.about-q{font-family:var(--display);font-weight:500;font-size:clamp(24px,3.4vw,40px);line-height:1.3;letter-spacing:-.01em;max-width:820px}
+.about-q+p{margin-top:22px;font-size:15px;line-height:1.75;color:rgba(10,10,10,.55);max-width:560px}
+.contact{padding:20px 6% 160px}
+.contact-inner{max-width:600px;margin:0 auto;border:1px solid rgba(10,10,10,.12);border-top:2px solid;border-image:linear-gradient(90deg,var(--blue),var(--amber)) 1;padding:56px 44px;text-align:center}
+.contact h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,3vw,34px);margin-bottom:14px;line-height:1.3}
+.contact p{font-size:14.5px;line-height:1.7;color:rgba(10,10,10,.55);max-width:420px;margin:0 auto 30px}
 
-/* ══ Persistent corner icon ══ */
-#corner-icon{
-  position:fixed; top:24px; left:28px; z-index:103;
-  width:30px; height:30px;
-  opacity:0; pointer-events:none;
-  transition: opacity 0.5s ease;
-}
-#corner-icon.visible{ opacity:1; pointer-events:auto; cursor:pointer; }
-#corner-icon svg{ width:100%; height:100%; }
+footer{background:#292826;color:#fff;padding:90px 6% 46px}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-word{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:clamp(48px,10vw,128px);letter-spacing:-.02em;line-height:.9;margin-bottom:60px}
+.footer-cols{display:flex;justify-content:space-between;flex-wrap:wrap;gap:40px;margin-bottom:60px}
+.footer-col{display:flex;flex-direction:column;gap:12px}
+.footer-col .head{font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.32);margin-bottom:8px}
+.footer-col a,.footer-col button{font-family:var(--sans);font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;cursor:pointer;transition:color .25s;background:none;border:none;text-align:left;padding:0}
+.footer-col a:hover,.footer-col button:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.copy{font-size:11px;color:rgba(255,255,255,.28)}
+#replay-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.7);font-size:12px;padding:9px 18px;border-radius:100px;cursor:pointer;transition:all .3s}
+#replay-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(10,10,10,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;animation:mf .3s ease both}
+@keyframes mf{from{opacity:0}to{opacity:1}}
+.modal-card{background:#fff;border-radius:4px;max-width:600px;width:100%;max-height:80vh;overflow-y:auto;padding:56px 48px;position:relative}
+.modal-close{position:absolute;top:24px;right:24px;width:32px;height:32px;border-radius:50%;background:rgba(10,10,10,.05);border:none;cursor:pointer;color:rgba(10,10,10,.5);font-size:16px}
+.modal-label{font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--blue);margin-bottom:14px}
+.modal-card h2{font-family:var(--display);font-weight:600;font-size:28px;margin-bottom:24px}
+.modal-body{font-size:14px;line-height:1.85;color:rgba(10,10,10,.6);white-space:pre-line}
 
-.extract-clone{
-  position:fixed; z-index:104;
-  font-family:'Poiret One', sans-serif;
-  font-weight:500;
-  color:#ffffff;
-  pointer-events:none;
-  text-transform:uppercase;
-  will-change: transform, opacity;
-}
-
-#corner-nav-trigger{
-  position:fixed; top:0; left:0; width:220px; height:80px; z-index:99;
-  opacity:0; pointer-events:none;
-}
-#corner-nav-trigger.active{ pointer-events:auto; }
-#corner-nav-links{
-  position:fixed; top:22px; left:70px; z-index:103;
-  display:flex; align-items:center; gap:22px;
-  opacity:0; pointer-events:none;
-  transition: opacity 0.4s ease;
-}
-#corner-nav-links.active{ opacity:1; pointer-events:auto; }
-#corner-nav-links a, #corner-nav-links button{
-  font-family:var(--sans); font-size:12px; font-weight:500;
-  color: rgba(10,10,10,0.62); text-decoration:none; background:none; border:none;
-  cursor:pointer; transition:color 0.25s ease; white-space:nowrap;
-}
-#corner-nav-links a:hover, #corner-nav-links button:hover{ color:var(--ink); }
-
-#nav-trigger{
-  position:fixed; top:0; left:0; right:0; height:130px; z-index:99;
-  opacity:0; pointer-events:none;
-}
-#nav-links{
-  position:fixed; top:0; left:0; right:0; z-index:102;
-  display:flex; align-items:center; justify-content:center;
-  pointer-events:none; opacity:0;
-  transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1);
-}
-#nav-links.active{ pointer-events:auto; }
-.nav-group{ display:flex; align-items:center; gap:26px; }
-.nav-group a, .nav-group button{
-  font-family:var(--sans); font-size:12px; font-weight:400;
-  letter-spacing:0.04em; color:rgba(255,255,255,0.72);
-  text-decoration:none; background:none; border:none; cursor:pointer;
-  transition:color 0.25s ease; white-space:nowrap;
-}
-.nav-group a:hover, .nav-group button:hover{ color:#ffffff; }
-.nav-spacer{ width:150px; flex-shrink:0; }
-
-/* ══ GREETING ══ */
-#greeting{
-  position:fixed; top:0; left:0; right:0; bottom:0; z-index:98;
-  display:flex; align-items:center; justify-content:center;
-  pointer-events:none; opacity:0;
-  transition: opacity 1.4s cubic-bezier(0.16,1,0.3,1);
-  background:#ffffff;
-}
-#greeting span{
-  font-family:var(--sans); font-weight:400; font-size: clamp(15px, 1.6vw, 18px);
-  color: rgba(10,10,10,0.55); letter-spacing:0.01em;
-}
-
-/* ══ CONTENT ══ */
-#content{
-  opacity:0;
-  transition: opacity 1.3s cubic-bezier(0.16,1,0.3,1);
-}
-#content.in{ opacity:1; }
-
-.thesis{
-  min-height:100vh; position:relative;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center; padding:120px 6%; overflow:hidden;
-}
-.thesis h1{
-  position:relative; z-index:2;
-  font-family:var(--display); font-weight:600;
-  font-size: clamp(30px, 5vw, 58px); line-height:1.18; letter-spacing:-0.015em;
-  color:var(--ink); max-width:780px;
-}
-.thesis .sub{
-  display:block; margin-top:18px; font-family:var(--display); font-weight:400;
-  font-size: clamp(30px, 5vw, 58px); letter-spacing:-0.015em; color: rgba(10,10,10,0.32);
-}
-.scroll-cue{
-  position:relative; z-index:2; margin-top:64px;
-  width:14px; height:40px; border-radius:8px;
-  border:1px solid rgba(10,10,10,0.16);
-  opacity:0; transition:opacity 1s ease 0.4s;
-}
-.scroll-cue.in{ opacity:1; }
-.scroll-cue .drip{
-  position:absolute; left:50%; top:6px; width:4px; height:4px;
-  border-radius:50%; background:rgba(10,10,10,0.5);
-  transform:translateX(-50%);
-  animation: drip 1.8s cubic-bezier(0.6,0,0.4,1) infinite;
-}
-@keyframes drip{
-  0%{ top:6px; opacity:1; }
-  70%{ top:26px; opacity:1; }
-  100%{ top:26px; opacity:0; }
-}
-
-.motion-strip{
-  height:130px; display:flex; align-items:center;
-  overflow:hidden; border-top:1px solid rgba(10,10,10,0.06); border-bottom:1px solid rgba(10,10,10,0.06);
-}
-.motion-track{ display:flex; align-items:center; gap:64px; animation: marquee 48s linear infinite; }
-@keyframes marquee{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
-.glyph{ flex-shrink:0; width:34px; height:34px; opacity:0.4; animation: float 5s ease-in-out infinite; }
-.glyph.blue{ opacity:0.65; }
-.glyph.amber{ opacity:0.65; }
-@keyframes float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-7px);} }
-
-/* ══ WORKFORCE — worker card grid ══ */
-.workers-section{ padding:130px 6%; background:var(--paper); }
-.workers-inner{ max-width:1080px; margin:0 auto; }
-.workers-head{ margin-bottom:56px; text-align:center; }
-.workers-head .label{
-  font-size:11px; font-weight:600; letter-spacing:0.16em; color:var(--blue);
-  margin-bottom:20px; text-transform:uppercase;
-}
-.workers-head h2{
-  font-family:var(--display); font-weight:600; font-size: clamp(28px, 3.6vw, 46px);
-  letter-spacing:-0.015em; color:var(--ink); max-width:640px; margin:0 auto 18px;
-}
-.workers-head p{
-  font-size:15px; line-height:1.7; color:rgba(10,10,10,0.5); max-width:480px; margin:0 auto;
-}
-
-.worker-grid{
-  display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap:20px;
-}
-@media(max-width:960px){ .worker-grid{ grid-template-columns:1fr 1fr; } }
-@media(max-width:600px){ .worker-grid{ grid-template-columns:1fr; } }
-
-.worker-card{
-  border:1px solid rgba(10,10,10,0.1); border-radius:8px;
-  padding:34px 28px; min-height:250px;
-  display:flex; flex-direction:column; justify-content:flex-start;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.worker-card.active{
-  border-color:var(--blue-line);
-  background: linear-gradient(165deg, var(--blue-dim), transparent 65%);
-  box-shadow: 0 20px 50px -30px rgba(91,110,232,0.35);
-}
-.worker-card.building{ opacity:0.6; }
-
-.worker-tag{
-  align-self:flex-start; font-size:9px; font-weight:700; letter-spacing:0.14em;
-  padding:5px 11px; border-radius:100px; margin-bottom:24px; text-transform:uppercase;
-}
-.worker-card.active .worker-tag{ background:var(--blue); color:#ffffff; }
-.worker-card.building .worker-tag{ background:rgba(10,10,10,0.07); color:rgba(10,10,10,0.45); }
-
-.worker-card h3{
-  font-family:var(--display); font-weight:600; font-size:19px;
-  color:var(--ink); margin-bottom:10px; letter-spacing:-0.005em;
-}
-.worker-card p{
-  font-size:13.5px; line-height:1.65; color:rgba(10,10,10,0.5); margin-bottom:22px; flex-grow:1;
-}
-.worker-card a{
-  font-family:var(--sans); font-size:13px; font-weight:600; color:var(--blue);
-  text-decoration:none; display:inline-flex; align-items:center; gap:7px; cursor:pointer;
-}
-.worker-card.building .worker-card-cta{ display:none; }
-
-.how-it-works{
-  margin-top:70px; padding-top:56px; border-top:1px solid rgba(10,10,10,0.08);
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-  gap:10px; text-align:center;
-}
-.how-it-works .step{
-  font-family:var(--sans); font-size:13px; font-weight:500; color:rgba(10,10,10,0.55);
-  background:rgba(10,10,10,0.035); border:1px solid rgba(10,10,10,0.07);
-  padding:9px 16px; border-radius:100px; white-space:nowrap;
-}
-.how-it-works .arrow{ color:rgba(10,10,10,0.25); font-size:13px; }
-
-.philosophy{
-  background:var(--ink); color:#ffffff; padding:180px 6%; position:relative; overflow:hidden;
-  display:flex; align-items:center; justify-content:center; text-align:center;
-}
-.philosophy-net{ position:absolute; inset:0; opacity:0.5; pointer-events:none; }
-.philosophy p{
-  position:relative; z-index:2; font-family:var(--display); font-weight:500;
-  font-size: clamp(26px, 4vw, 46px); line-height:1.3; letter-spacing:-0.01em; max-width:820px;
-}
-.philosophy .tint{ color:#A9B4F5; }
-
-.vision{
-  padding:180px 6% 120px; text-align:center; position:relative; overflow:hidden;
-}
-.vision-horizon{ position:absolute; bottom:0; left:0; right:0; height:260px; pointer-events:none; }
-.vision h2{
-  position:relative; z-index:2;
-  font-family:var(--display); font-weight:700; font-size: clamp(34px, 5.6vw, 68px);
-  line-height:1.12; letter-spacing:-0.02em; max-width:900px; margin:0 auto;
-}
-
-.closing{
-  max-width:640px; margin: 60px auto 120px; border:1px solid rgba(10,10,10,0.14);
-  border-top:2px solid; border-image: linear-gradient(90deg, var(--blue), var(--amber)) 1;
-  padding: 56px 48px; text-align:center;
-}
-.closing p{
-  font-family:var(--display); font-weight:500; font-size: clamp(18px, 2vw, 23px);
-  line-height:1.5; letter-spacing:-0.005em; color:var(--ink);
-}
-
-/* ══ GET IN TOUCH — final CTA before footer ══ */
-.get-in-touch{
-  padding: 40px 6% 200px; text-align:center;
-}
-.get-in-touch-inner{
-  max-width:560px; margin:0 auto; border:1px solid rgba(10,10,10,0.12);
-  border-radius:10px; padding:64px 44px; background: linear-gradient(180deg, rgba(91,110,232,0.04), transparent 70%);
-}
-.get-in-touch .eyebrow{
-  font-size:11px; font-weight:600; letter-spacing:0.16em; color:var(--blue);
-  text-transform:uppercase; margin-bottom:22px;
-}
-.get-in-touch h2{
-  font-family:var(--display); font-weight:600; font-size: clamp(24px, 3vw, 34px);
-  letter-spacing:-0.01em; color:var(--ink); margin-bottom:18px; line-height:1.3;
-}
-.get-in-touch p{
-  font-size:14.5px; line-height:1.7; color:rgba(10,10,10,0.55); max-width:420px; margin:0 auto 34px;
-}
-.get-in-touch-btn{
-  font-family:var(--sans); font-size:14px; font-weight:600; color:#ffffff;
-  background:var(--ink); border:none; border-radius:100px; padding:15px 34px;
-  cursor:pointer; display:inline-flex; align-items:center; gap:9px;
-  transition: transform 0.3s ease, background 0.3s ease;
-  text-decoration:none;
-}
-.get-in-touch-btn:hover{ background:var(--blue); transform:translateY(-2px); }
-
-footer{ background:var(--ink); color:#ffffff; padding:90px 6% 46px; }
-.footer-inner{ max-width:1200px; margin:0 auto; }
-.footer-word{
-  font-family:var(--display); font-weight:700; text-transform:uppercase;
-  font-size: clamp(48px, 10vw, 128px); letter-spacing:-0.02em; line-height:0.9; margin-bottom:60px;
-}
-.footer-cols{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px; margin-bottom:60px; }
-.footer-col{ display:flex; flex-direction:column; gap:12px; }
-.footer-col .head{ font-size:10px; letter-spacing:0.18em; color:rgba(255,255,255,0.32); margin-bottom:8px; }
-.footer-col a, .footer-col span, .footer-col button{
-  font-family:var(--sans); font-size:13px; color:rgba(255,255,255,0.55); text-decoration:none; cursor:pointer;
-  transition:color 0.25s ease; background:none; border:none; text-align:left; padding:0;
-}
-.footer-col a:hover, .footer-col button:hover{ color:#ffffff; }
-.footer-col .static-item{ cursor:default; }
-.footer-col .static-item:hover{ color:rgba(255,255,255,0.55); }
-.footer-bottom{
-  border-top:1px solid rgba(255,255,255,0.08); padding-top:28px;
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
-}
-.footer-bottom .copy{ font-size:11px; color:rgba(255,255,255,0.28); }
-#replay-btn{
-  display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.06);
-  border:1px solid rgba(255,255,255,0.14); color:rgba(255,255,255,0.7);
-  font-family:var(--sans); font-size:12px; padding:9px 18px; border-radius:100px;
-  cursor:pointer; transition:all 0.3s ease;
-}
-#replay-btn:hover{ background:rgba(255,255,255,0.12); color:#ffffff; }
-
-/* ══ MODAL ══ */
-.modal-overlay{
-  position:fixed; inset:0; z-index:200;
-  background:rgba(10,10,10,0.75);
-  backdrop-filter:blur(6px);
-  display:flex; align-items:center; justify-content:center;
-  padding:24px;
-  animation: modalFadeIn 0.3s ease both;
-}
-@keyframes modalFadeIn{ from{ opacity:0; } to{ opacity:1; } }
-.modal-card{
-  background:#ffffff; border-radius:4px;
-  max-width:600px; width:100%; max-height:80vh; overflow-y:auto;
-  padding:56px 48px; position:relative;
-  animation: modalSlideUp 0.4s cubic-bezier(0.16,1,0.3,1) both;
-}
-@keyframes modalSlideUp{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:translateY(0); } }
-.modal-close{
-  position:absolute; top:24px; right:24px;
-  width:32px; height:32px; border-radius:50%;
-  background:rgba(10,10,10,0.05); border:none; cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-  color:rgba(10,10,10,0.5); font-size:16px;
-  transition:all 0.2s ease;
-}
-.modal-close:hover{ background:rgba(10,10,10,0.1); color:var(--ink); }
-.modal-label{
-  font-family:var(--sans); font-size:10px; font-weight:600; letter-spacing:0.18em;
-  color:var(--blue); margin-bottom:14px;
-}
-.modal-card h2{
-  font-family:var(--display); font-weight:600; font-size:28px;
-  letter-spacing:-0.01em; color:var(--ink); margin-bottom:24px;
-}
-.modal-body{
-  font-family:var(--sans); font-size:14px; line-height:1.85;
-  color:rgba(10,10,10,0.6); white-space:pre-line;
-}
-
-#content footer{background:#292826}
-.access-site .scroll-cue{margin-top:20px;height:28px}
-
-/* ══ RESPONSIVE — tablet ══ */
-@media(max-width:860px){
-  .workers-section{ padding:90px 6%; }
-  .philosophy{ padding:120px 6%; }
-  .vision{ padding:120px 6% 90px; }
-  .closing{ margin:40px auto 100px; padding:44px 32px; }
-  .get-in-touch{ padding:20px 6% 140px; }
-  .get-in-touch-inner{ padding:48px 32px; }
-}
-
-/* ══ RESPONSIVE — phone ══ */
+@media(max-width:860px){.section{padding:90px 6%}.steps{grid-template-columns:1fr 1fr}.service{grid-template-columns:1fr;gap:12px}}
 @media(max-width:600px){
-  .thesis{ padding:100px 6% 80px; min-height:90vh; }
-  .workers-section{ padding:70px 6%; }
-  .workers-head{ margin-bottom:40px; }
-  .how-it-works{ margin-top:44px; padding-top:36px; }
-  .philosophy{ padding:90px 6%; }
-  .vision{ padding:90px 6% 70px; }
-  .closing{ margin:30px auto 70px; padding:36px 24px; }
-  .get-in-touch{ padding:10px 6% 100px; }
-  .get-in-touch-inner{ padding:40px 24px; }
-  .footer-cols{ gap:32px; }
-  .footer-word{ margin-bottom:40px; }
-
-  /* Nav: tighter gaps so links fit inside the narrower header dip */
-  .nav-group{ gap:14px; }
-  .nav-group a, .nav-group button{ font-size:11px; }
-  .nav-spacer{ width:100px !important; }
-
-  #corner-nav-links{ gap:12px; left:56px; }
-  #corner-nav-links a, #corner-nav-links button{ font-size:11px; }
-
-  /* Modal: full-width feeling, less padding, taller scroll area */
-  .modal-card{ padding:36px 24px; max-height:85vh; }
-  .modal-card h2{ font-size:22px; }
-  .modal-close{ top:16px; right:16px; }
-}
-
-@media(max-width:380px){
-  .nav-group{ gap:10px; }
-  #corner-nav-links{ gap:8px; left:48px; }
-}
+.thesis{padding:100px 6% 80px;min-height:90vh}.section{padding:70px 6%}.steps{grid-template-columns:1fr}
+.role{flex-direction:column;align-items:flex-start;gap:14px}.contact-inner{padding:40px 24px}.contact{padding:10px 6% 100px}
+.nav-group{gap:14px}.nav-group button{font-size:11px}.nav-spacer{width:100px!important}
+#corner-nav-links{gap:12px;left:56px}#corner-nav-links button{font-size:11px}
+.modal-card{padding:36px 24px;max-height:85vh}.modal-card h2{font-size:22px}.modal-close{top:16px;right:16px}}
+@media(max-width:380px){.nav-group{gap:10px}#corner-nav-links{gap:8px;left:48px}}
+@media(prefers-reduced-motion:reduce){.motion-track,.glyph,.drip{animation:none}}
 `;
 
-/* ─── MAIN ────────────────────────────────────────────────────────────────── */
+const MAINTENANCE_ENABLED = false;
+const BYPASS_SECRET = "alvryn2026access";
+
 export default function AlvrynHomePage() {
   const [modal, setModal] = useState(null);
-
-  // ══ MAINTENANCE MODE — replaces the countdown gate ══
-  // Off: the real Workforce homepage is now live to everyone, not just
-  // visitors with the ?access= bypass link. Go and Solace are unaffected —
-  // Go was never gated by this (it's just hidden from search via noindex),
-  // and Solace keeps its own separate maintenance flag on its own site.
-  const MAINTENANCE_ENABLED = false;
-  const BYPASS_SECRET = "alvryn2026access";
   const [maintBypass, setMaintBypass] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("access") === BYPASS_SECRET) {
-      localStorage.setItem("alvryn_maint_bypass", "true");
-    }
+    if (params.get("access") === BYPASS_SECRET) localStorage.setItem("alvryn_maint_bypass", "true");
     setMaintBypass(localStorage.getItem("alvryn_maint_bypass") === "true");
   }, []);
-
   const maintenanceActive = MAINTENANCE_ENABLED && !maintBypass;
-  // ══ END MAINTENANCE STATE ══
 
-  const ABOUT = `Alvryn builds software for business operations, beginning with supplier invoice processing and financial discrepancy review.
+  const ABOUT = `Alvryn Studio is a video editing studio for creators, personal brands and businesses. We turn raw footage into finished short-form and long-form videos, with a dedicated remote team and a quality check on every delivery.
 
-Alvryn Workforce brings invoice checks, related purchasing records and supporting evidence together for finance teams to review. The proposed initial scope focuses on purchase-order-backed invoices for physical goods.
+Alvryn also builds other products: Alvryn Workforce, Alvryn Solace and Alvryn Go. They are listed in the footer.`;
+  const PRIVACY = `Alvryn collects the details you send us when you enquire or apply, such as your name, email, links to your work and your message. We use them to reply to you and to assess applications. We do not sell them or share them with advertisers.
 
-Private Early Access applications are assessed for operational fit. Supported capabilities, programme availability and participation conditions are confirmed before acceptance. Your team retains financial decisions.`;
+Footage and files you share with us for a project are used only to deliver that project and are handled under the terms agreed with you.
 
-  const PRIVACY = `Alvryn collects company, contact and workflow details entered in early-access applications, with the submission time and consent record. These details are used to assess fit and contact you about your application, not to enrol you in unrelated marketing. We do not sell application details or share them with advertisers.
+The website is hosted on Vercel. Google Fonts receives a browser request when fonts load. To access, correct or delete your details, write to ${COMPANY_EMAIL}.`;
+  const TERMS = `Enquiries and applications are not offers or contracts. Sending one does not guarantee a project, a position or any payment.
 
-The website is hosted on Vercel. The application intake server and database use Render and Neon. Google Fonts receives a browser request when fonts load.
+Studio services, scope, pricing and timelines are agreed in writing before work begins. Freelance editors are engaged project by project as independent contractors, with no guaranteed volume of work.
 
-Application records are retained while needed for assessment and related contact, subject to applicable retention requirements and backup expiry. You can request access, correction, withdrawal or deletion at hellothealvryn@gmail.com. Do not enter invoices, bank details, passwords or sensitive financial records in the application.
+Competition entries, when we run them, follow separate published rules.`;
+  const CONTACT = `Project enquiries, editor applications and privacy requests: ${COMPANY_EMAIL}
 
-Product document processing is separate from applying. Before company documents are submitted, the supported workflows, extraction providers, storage, retention and deletion conditions must be specified. The Workforce privacy notice provides further information about its document-processing workflow.`;
-
-  const TERMS = `Applications are expressions of interest. Applying does not create a workspace account, reserve access, guarantee selection, or create a payment obligation.
-
-Selection depends on operational fit, supported workflows and onboarding capacity. Qualification alone does not guarantee an invitation. Launch timing, supported capabilities, programme scope and availability may change; the website describes the proposed initial scope.
-
-Any invitation identifies the supported capabilities, requirements and participation terms for review before you decide whether to proceed. Material changes affecting participation are identified before acceptance. Applicants can withdraw their request.
-
-Checks depend on readable documents, confirmed reference records and configured rules. Results can be incomplete or inaccurate and may require verification. A discrepancy is a finding to investigate, not proof of loss, fraud or an incorrect payment. A passed check is not approval or a guarantee of overall invoice accuracy.
-
-The initial focus is PO-backed supplier invoices for physical goods. Alvryn does not make payments, post to an ERP, or replace financial decisions. Universal tax compliance, service and non-PO workflows, advance billing, and automatic discrepancy resolution are outside the proposed initial scope.
-
-These website conditions describe the application programme. Any product participation requires review and acceptance of its own scope and terms.`;
-
-  const CONTACT = `Company enquiries, application updates and privacy requests: hellothealvryn@gmail.com
-
-For early access, use the short company application on this page. Applying does not create a workspace account or guarantee selection or access.
-
-Do not send confidential financial records, passwords or bank details with your initial enquiry.`;
-
+Please do not send passwords or financial details in a first message.`;
   const MODAL_CONTENT = {
-    about: { title: "About Alvryn", body: ABOUT },
+    about: { title: "About Alvryn Studio", body: ABOUT },
     privacy: { title: "Privacy Policy", body: PRIVACY },
     terms: { title: "Terms of Use", body: TERMS },
     contact: { title: "Contact", body: CONTACT },
@@ -501,113 +161,76 @@ Do not send confidential financial records, passwords or bank details with your 
       <div className="modal-overlay" onClick={onClose}>
         <div className="modal-card" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
-          <div className="modal-label">ALVRYN</div>
+          <div className="modal-label">ALVRYN STUDIO</div>
           <h2>{title}</h2>
-          <div className="modal-body">{body.split(COMPANY_EMAIL).map((part, index) => <React.Fragment key={index}>{index > 0 && <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer" title="Compose an email to Alvryn in Gmail">{COMPANY_EMAIL}</a>}{part}</React.Fragment>)}</div>
+          <div className="modal-body">{body.split(COMPANY_EMAIL).map((part, i) => <React.Fragment key={i}>{i > 0 && <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a>}{part}</React.Fragment>)}</div>
         </div>
       </div>
     );
   }
 
   useEffect(() => {
-    document.title = "Alvryn Workforce | Invoice processing & financial discrepancy review";
+    document.title = "Alvryn Studio | Premium video editing for creators";
   }, []);
 
   useEffect(() => {
-    // Guard: while the maintenance screen is showing, none of the elements
-    // this effect looks for (#motion-track, #panel-path, #wordmark, etc.)
-    // exist in the DOM yet — this effect only has real work to do once the
-    // actual page is mounted. Depending on maintenanceActive (instead of []
-    // ) means this effect correctly re-runs the moment maintenance clears,
-    // rather than running once too early and silently finding nothing.
     if (maintenanceActive) return;
-
-    // ── Motion strip glyphs ──
     const glyphSVGs = [
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><path d="M4 16 C4 8, 12 4, 20 8"/></svg>',
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><circle cx="12" cy="12" r="7"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#D9743C" stroke-width="1.6" class="amber-glyph"><circle cx="6" cy="18" r="1.6" fill="#D9743C"/><circle cx="18" cy="6" r="1.6" fill="#D9743C"/><path d="M6 18 L18 6" stroke-dasharray="1 4"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#D9743C" stroke-width="1.6"><circle cx="6" cy="18" r="1.6" fill="#D9743C"/><circle cx="18" cy="6" r="1.6" fill="#D9743C"/><path d="M6 18 L18 6" stroke-dasharray="1 4"/></svg>',
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><line x1="4" y1="12" x2="20" y2="12"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#5B6EE8" stroke-width="1.6" class="blue-glyph"><path d="M4 15 C4 9, 9 5, 15 6 C 19 7, 20 11, 18 15"/><path d="M8 14 C8 11, 11 9, 14 10" opacity="0.6"/></svg>',
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><path d="M5 12 C 9 6, 15 6, 19 12"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><polygon points="12,5 19,18 5,18"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><circle cx="12" cy="12" r="3"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><polygon points="9,6 18,12 9,18"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#D9743C" stroke-width="1.5"><rect x="5" y="6" width="14" height="12" rx="1.5"/><path d="M5 10 L19 10"/></svg>',
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><path d="M6 8 L18 8 M6 12 L18 12 M6 16 L13 16"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#D9743C" stroke-width="1.5" class="amber-glyph"><rect x="5" y="6" width="14" height="12" rx="1.5"/><path d="M5 10 L19 10"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#5B6EE8" stroke-width="1.4" class="blue-glyph"><path d="M4 12 L9 17 L20 6"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><path d="M12 4 L13 10 L19 11 L13 12 L12 18 L11 12 L5 11 L11 10 Z"/></svg>',
       '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.4"><polygon points="12,3 20,8 20,16 12,21 4,16 4,8"/></svg>'
     ];
     const track = document.getElementById('motion-track');
     if (track) {
       track.innerHTML = '';
-      const seq = glyphSVGs.concat(glyphSVGs);
-      seq.forEach((svg, i) => {
+      glyphSVGs.concat(glyphSVGs).forEach((svg, i) => {
         const d = document.createElement('div');
-        d.className = 'glyph';
-        d.innerHTML = svg;
+        d.className = 'glyph'; d.innerHTML = svg;
         d.style.animationDelay = (i % 7) * 0.6 + 's';
         track.appendChild(d);
       });
     }
 
     let panelPathEl, panelWrap, wordWrap, word, W, H, edgeH, dipH, dipHalfW, cx, initialPath, finalPath;
-    let navArmed = false;
-    let extracted = false;
+    let navArmed = false, extracted = false, settled = false;
 
-    function panelPath(edgeHeight, dipDepth, halfW, width) {
+    function panelPath(eh, dd, hw, width) {
       const c = cx;
-      return "M 0 0 " +
-        "L " + width + " 0 " +
-        "L " + width + " " + edgeHeight + " " +
-        "L " + (c + halfW) + " " + edgeHeight + " " +
-        "C " + (c + halfW * 0.7) + " " + edgeHeight + ", " + (c + halfW * 0.45) + " " + dipDepth + ", " + (c + halfW * 0.32) + " " + dipDepth + " " +
-        "L " + (c - halfW * 0.32) + " " + dipDepth + " " +
-        "C " + (c - halfW * 0.45) + " " + dipDepth + ", " + (c - halfW * 0.7) + " " + edgeHeight + ", " + (c - halfW) + " " + edgeHeight + " " +
-        "L 0 " + edgeHeight + " Z";
+      return "M 0 0 L " + width + " 0 L " + width + " " + eh + " L " + (c + hw) + " " + eh +
+        " C " + (c + hw * 0.7) + " " + eh + ", " + (c + hw * 0.45) + " " + dd + ", " + (c + hw * 0.32) + " " + dd +
+        " L " + (c - hw * 0.32) + " " + dd +
+        " C " + (c - hw * 0.45) + " " + dd + ", " + (c - hw * 0.7) + " " + eh + ", " + (c - hw) + " " + eh + " L 0 " + eh + " Z";
     }
-
-    function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-
-    // Draws the shape directly and animates it by tweening the underlying
-    // numbers frame by frame — no CSS clip-path involved anywhere, so this
-    // works the same on every browser instead of depending on clip-path
-    // support (which many in-app/mobile browsers lack).
+    const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     let activeTween = null;
-    function tweenPanel(fromParams, toParams, duration, onDone) {
+    function tweenPanel(from, to, duration, onDone) {
       if (activeTween) cancelAnimationFrame(activeTween);
       const start = performance.now();
       function frame(now) {
-        const t = Math.min(1, (now - start) / duration);
-        const e = easeInOutCubic(t);
-        const eh = fromParams.edgeH + (toParams.edgeH - fromParams.edgeH) * e;
-        const dh = fromParams.dipH + (toParams.dipH - fromParams.dipH) * e;
-        const dw = fromParams.dipHalfW + (toParams.dipHalfW - fromParams.dipHalfW) * e;
-        panelPathEl.setAttribute('d', panelPath(eh, dh, dw, toParams.width));
-        if (t < 1) {
-          activeTween = requestAnimationFrame(frame);
-        } else {
-          activeTween = null;
-          if (onDone) onDone();
-        }
+        const t = Math.min(1, (now - start) / duration), e = ease(t);
+        panelPathEl.setAttribute('d', panelPath(
+          from.edgeH + (to.edgeH - from.edgeH) * e,
+          from.dipH + (to.dipH - from.dipH) * e,
+          from.dipHalfW + (to.dipHalfW - from.dipHalfW) * e, to.width));
+        if (t < 1) activeTween = requestAnimationFrame(frame);
+        else { activeTween = null; if (onDone) onDone(); }
       }
       activeTween = requestAnimationFrame(frame);
     }
 
     function resetExtraction() {
       extracted = false;
-      const cornerIcon = document.getElementById('corner-icon');
-      const cornerNavTrigger = document.getElementById('corner-nav-trigger');
-      const cornerNavLinks = document.getElementById('corner-nav-links');
-      cornerIcon.classList.remove('visible');
-      cornerNavTrigger.classList.remove('active');
-      cornerNavLinks.classList.remove('active');
+      document.getElementById('corner-icon').classList.remove('visible');
+      document.getElementById('corner-nav-trigger').classList.remove('active');
+      document.getElementById('corner-nav-links').classList.remove('active');
       document.querySelectorAll('.extract-clone').forEach((el) => el.remove());
-      panelWrap.style.opacity = '1';
-      wordWrap.style.opacity = '1';
-      panelWrap.style.pointerEvents = '';
+      panelWrap.style.opacity = '1'; wordWrap.style.opacity = '1'; panelWrap.style.pointerEvents = '';
       document.getElementById('nav-trigger').style.pointerEvents = 'auto';
     }
 
@@ -619,7 +242,6 @@ Do not send confidential financial records, passwords or bank details with your 
       word = document.getElementById('wordmark');
       const content = document.getElementById('content');
       const greeting = document.getElementById('greeting');
-
       W = document.documentElement.clientWidth;
       H = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
       edgeH = 6;
@@ -628,30 +250,18 @@ Do not send confidential financial records, passwords or bank details with your 
       cx = W / 2;
       initialPath = panelPath(H, H, dipHalfW, W);
       finalPath = panelPath(edgeH, dipH, dipHalfW, W);
-
       resetExtraction();
-
       if (activeTween) cancelAnimationFrame(activeTween);
       panelPathEl.setAttribute('d', initialPath);
-      wordWrap.style.transition = 'none';
-      wordWrap.style.transform = 'translateY(0)';
-      word.style.transition = 'none';
-      word.style.clipPath = 'inset(0 100% 0 0)';
+      wordWrap.style.transition = 'none'; wordWrap.style.transform = 'translateY(0)';
+      word.style.transition = 'none'; word.style.clipPath = 'inset(0 100% 0 0)';
       content.classList.remove('in');
-      greeting.style.transition = 'none';
-      greeting.style.opacity = '0';
-      greeting.style.pointerEvents = 'none';
+      greeting.style.transition = 'none'; greeting.style.opacity = '0'; greeting.style.pointerEvents = 'none';
       document.getElementById('scroll-cue').classList.remove('in');
       window.scrollTo(0, 0);
-
       void wordWrap.offsetWidth;
-
       wordWrap.style.transition = 'transform 1.5s cubic-bezier(0.65,0,0.35,1)';
-
-      const initialCenterY = H / 2;
-      const finalCenterY = dipH * 0.42;
-      const deltaY = finalCenterY - initialCenterY;
-
+      const deltaY = dipH * 0.42 - H / 2;
       requestAnimationFrame(() => {
         word.style.transition = 'clip-path 1.5s cubic-bezier(0.3,0,0.6,1)';
         word.style.clipPath = 'inset(0 62% 0 0)';
@@ -660,114 +270,63 @@ Do not send confidential financial records, passwords or bank details with your 
         word.style.transition = 'clip-path 2.3s cubic-bezier(0.4,0,0.2,1)';
         word.style.clipPath = 'inset(0 0% 0 0)';
       }, 1550);
-
-      const wipeFinishesAt = 1550 + 2300;
-      const pause = 450;
-      const liftAt = wipeFinishesAt + pause;
-
-      const liftDuration = 1500;
-
+      const liftAt = 1550 + 2300 + 450, liftDuration = 1500;
       setTimeout(() => {
-        tweenPanel(
-          { edgeH: H, dipH: H, dipHalfW },
-          { edgeH, dipH, dipHalfW, width: W },
-          liftDuration
-        );
+        tweenPanel({ edgeH: H, dipH: H, dipHalfW }, { edgeH, dipH, dipHalfW, width: W }, liftDuration);
         wordWrap.style.transform = 'translateY(' + deltaY + 'px)';
       }, liftAt);
-
-      const settledAt = liftAt + liftDuration;
-
       setTimeout(() => {
         greeting.style.transition = 'opacity 1.4s cubic-bezier(0.16,1,0.3,1)';
-        armHoverNav();
-        showGreeting();
-        armExtractionOnScroll();
-        settled = true;
-      }, settledAt + 250);
+        armHoverNav(); showGreeting(); armExtractionOnScroll(); settled = true;
+      }, liftAt + liftDuration + 250);
     }
 
     function armExtractionOnScroll() {
       function onScroll() {
         if (extracted) return;
         if (window.scrollY > window.innerHeight * 0.55) {
-          extracted = true;
-          window.removeEventListener('scroll', onScroll);
-          runExtraction();
+          extracted = true; window.removeEventListener('scroll', onScroll); runExtraction();
         }
       }
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 
     function runExtraction() {
-      const letterA = word.querySelector('[data-letter="A"]');
-      const letterY = word.querySelector('[data-letter="Y"]');
-      const aRect = letterA.getBoundingClientRect();
-      const yRect = letterY.getBoundingClientRect();
+      const aRect = word.querySelector('[data-letter="A"]').getBoundingClientRect();
+      const yRect = word.querySelector('[data-letter="Y"]').getBoundingClientRect();
       const fontSize = parseFloat(getComputedStyle(word).fontSize);
-
-      const iconTargetX = 28 + 15;
-      const iconTargetY = 24 + 15;
-      const targetScale = 0.5;
-
+      const tx = 43, ty = 39;
       function makeClone(rect, text) {
         const el = document.createElement('div');
-        el.className = 'extract-clone';
-        el.textContent = text;
-        el.style.left = rect.left + 'px';
-        el.style.top = rect.top + 'px';
-        el.style.fontSize = fontSize + 'px';
-        el.style.transform = 'translate(0,0) scale(1)';
-        el.style.transformOrigin = 'top left';
-        el.style.opacity = '1';
-        document.body.appendChild(el);
-        return el;
+        el.className = 'extract-clone'; el.textContent = text;
+        el.style.left = rect.left + 'px'; el.style.top = rect.top + 'px';
+        el.style.fontSize = fontSize + 'px'; el.style.transform = 'translate(0,0) scale(1)';
+        el.style.transformOrigin = 'top left'; el.style.opacity = '1';
+        document.body.appendChild(el); return el;
       }
-
-      const cloneA = makeClone(aRect, 'A');
-      const cloneY = makeClone(yRect, 'Y');
-
+      const cA = makeClone(aRect, 'A'), cY = makeClone(yRect, 'Y');
       requestAnimationFrame(() => {
-        const dxA = iconTargetX - (aRect.left + aRect.width / 2);
-        const dyA = iconTargetY - (aRect.top + aRect.height / 2);
-        const dxY = iconTargetX - (yRect.left + yRect.width / 2);
-        const dyY = iconTargetY - (yRect.top + yRect.height / 2);
-
-        cloneA.style.transition = 'transform 1.1s cubic-bezier(0.5,0,0.15,1), opacity 0.3s ease 0.85s';
-        cloneY.style.transition = 'transform 1.1s cubic-bezier(0.5,0,0.15,1), opacity 0.3s ease 0.85s';
-        cloneA.style.transform = 'translate(' + dxA + 'px,' + dyA + 'px) scale(' + targetScale + ')';
-        cloneY.style.transform = 'translate(' + dxY + 'px,' + dyY + 'px) scale(' + targetScale + ')';
-        cloneA.style.opacity = '0';
-        cloneY.style.opacity = '0';
+        const tr = 'transform 1.1s cubic-bezier(0.5,0,0.15,1), opacity 0.3s ease 0.85s';
+        cA.style.transition = tr; cY.style.transition = tr;
+        cA.style.transform = 'translate(' + (tx - (aRect.left + aRect.width / 2)) + 'px,' + (ty - (aRect.top + aRect.height / 2)) + 'px) scale(0.5)';
+        cY.style.transform = 'translate(' + (tx - (yRect.left + yRect.width / 2)) + 'px,' + (ty - (yRect.top + yRect.height / 2)) + 'px) scale(0.5)';
+        cA.style.opacity = '0'; cY.style.opacity = '0';
       });
-
-      setTimeout(() => {
-        document.getElementById('corner-icon').classList.add('visible');
-      }, 950);
-
-      setTimeout(() => {
-        cloneA.remove();
-        cloneY.remove();
-        armCornerNav();
-      }, 1250);
+      setTimeout(() => document.getElementById('corner-icon').classList.add('visible'), 950);
+      setTimeout(() => { cA.remove(); cY.remove(); armCornerNav(); }, 1250);
     }
 
     function armCornerNav() {
       const trigger = document.getElementById('corner-nav-trigger');
       const links = document.getElementById('corner-nav-links');
       trigger.classList.add('active');
-      function open() { links.classList.add('active'); }
-      function close(e) { if (e && links.contains(e.relatedTarget)) return; links.classList.remove('active'); }
+      const open = () => links.classList.add('active');
+      const close = (e) => { if (e && links.contains(e.relatedTarget)) return; links.classList.remove('active'); };
       trigger.addEventListener('mouseenter', open);
       trigger.addEventListener('mouseleave', close);
       links.addEventListener('mouseleave', (e) => { if (trigger.contains(e.relatedTarget)) return; links.classList.remove('active'); });
-
-      // Touch devices have no hover — tap the icon area to toggle instead.
       let tapOpen = false;
-      trigger.addEventListener('click', () => {
-        tapOpen = !tapOpen;
-        if (tapOpen) open(); else close();
-      });
+      trigger.addEventListener('click', () => { tapOpen = !tapOpen; if (tapOpen) open(); else close(); });
     }
 
     function armHoverNav() {
@@ -779,76 +338,40 @@ Do not send confidential financial records, passwords or bank details with your 
       const hoverHalfW = Math.min(0.30 * W, 420, W * 0.44);
       const hoverDipH = dipH + 4;
       navLinks.style.height = hoverDipH + 'px';
-
-      const actualWordWidth = word.getBoundingClientRect().width;
-      document.querySelector('.nav-spacer').style.width = (actualWordWidth + 56) + 'px';
-
+      document.querySelector('.nav-spacer').style.width = (word.getBoundingClientRect().width + 56) + 'px';
       function openNav() {
-        tweenPanel(
-          { edgeH, dipH, dipHalfW },
-          { edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW, width: W },
-          400
-        );
-        navLinks.classList.add('active');
-        navLinks.style.opacity = '1';
+        tweenPanel({ edgeH, dipH, dipHalfW }, { edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW, width: W }, 400);
+        navLinks.classList.add('active'); navLinks.style.opacity = '1';
       }
       function closeNav() {
-        tweenPanel(
-          { edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW },
-          { edgeH, dipH, dipHalfW, width: W },
-          350
-        );
-        navLinks.classList.remove('active');
-        navLinks.style.opacity = '0';
+        tweenPanel({ edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW }, { edgeH, dipH, dipHalfW, width: W }, 350);
+        navLinks.classList.remove('active'); navLinks.style.opacity = '0';
       }
       trigger.addEventListener('mouseenter', openNav);
       trigger.addEventListener('mouseleave', (e) => { if (navLinks.contains(e.relatedTarget)) return; closeNav(); });
       navLinks.addEventListener('mouseleave', (e) => { if (trigger.contains(e.relatedTarget)) return; closeNav(); });
-      let open = false;
-      trigger.addEventListener('click', () => { open = !open; if (open) openNav(); else closeNav(); });
+      let isOpen = false;
+      trigger.addEventListener('click', () => { isOpen = !isOpen; if (isOpen) openNav(); else closeNav(); });
     }
 
     function showGreeting() {
-      const hour = new Date().getHours();
-      let text;
-      if (hour >= 0 && hour < 5) text = "It's very late where you are.";
-      else if (hour < 8) text = "Early start today.";
-      else if (hour < 12) text = "Good morning.";
-      else if (hour < 17) text = "Good afternoon.";
-      else if (hour < 21) text = "Good evening.";
-      else text = "It's late where you are.";
-
+      const h = new Date().getHours();
+      const text = h < 5 ? "It's very late where you are." : h < 8 ? "Early start today." : h < 12 ? "Good morning." :
+        h < 17 ? "Good afternoon." : h < 21 ? "Good evening." : "It's late where you are.";
       const greeting = document.getElementById('greeting');
       document.getElementById('greeting-text').textContent = text;
       greeting.style.opacity = '1';
-
-      const holdDuration = 2600;
-      const fadeOutDuration = 1000;
-
-      setTimeout(() => {
-        greeting.style.opacity = '0';
-        greeting.style.pointerEvents = 'none';
-      }, holdDuration);
-
+      setTimeout(() => { greeting.style.opacity = '0'; greeting.style.pointerEvents = 'none'; }, 2600);
       setTimeout(() => {
         document.getElementById('content').classList.add('in');
-        setTimeout(() => { document.getElementById('scroll-cue').classList.add('in'); }, 600);
-      }, holdDuration + fadeOutDuration - 300);
+        setTimeout(() => document.getElementById('scroll-cue').classList.add('in'), 600);
+      }, 2600 + 1000 - 300);
     }
 
     const replayBtn = document.getElementById('replay-btn');
     replayBtn?.addEventListener('click', runIntro);
-
-    // Mobile browsers (especially iOS Safari) resize the viewport as the
-    // address bar collapses right around page load — measuring before that
-    // settles throws off every shape/position calculation. A short delay
-    // lets the real viewport size stabilize first.
     const startTimer = setTimeout(runIntro, 200);
 
-    // If the viewport still changes after things have settled (address bar
-    // collapsing mid-scroll is the common case), quietly correct the header
-    // shape and wordmark position instead of leaving them stranded.
-    let settled = false;
     let resizeTimer;
     function handleResize() {
       if (!settled || !panelPathEl || !wordWrap || !word) return;
@@ -857,84 +380,46 @@ Do not send confidential financial records, passwords or bank details with your 
         if (activeTween) cancelAnimationFrame(activeTween);
         W = document.documentElement.clientWidth;
         H = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        edgeH = 6;
         dipH = Math.max(46, Math.min(0.062 * W, 62));
         dipHalfW = Math.max(90, Math.min(0.14 * W, 200, W * 0.42));
         cx = W / 2;
-        finalPath = panelPath(edgeH, dipH, dipHalfW, W);
-        panelPathEl.setAttribute('d', finalPath);
-
-        const finalCenterY = dipH * 0.42;
-        const deltaY = finalCenterY - (H / 2);
+        panelPathEl.setAttribute('d', panelPath(edgeH, dipH, dipHalfW, W));
         wordWrap.style.transition = 'none';
-        wordWrap.style.transform = 'translateY(' + deltaY + 'px)';
+        wordWrap.style.transform = 'translateY(' + (dipH * 0.42 - H / 2) + 'px)';
       }, 150);
     }
     window.addEventListener('resize', handleResize);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', handleResize);
-
     return () => {
       replayBtn?.removeEventListener('click', runIntro);
-      clearTimeout(startTimer);
-      clearTimeout(resizeTimer);
+      clearTimeout(startTimer); clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       if (window.visualViewport) window.visualViewport.removeEventListener('resize', handleResize);
     };
   }, [maintenanceActive]);
 
   const scrollToId = (id) => {
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (id === 'top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // A direct application link opens the form after the unchanged introduction.
-  useEffect(() => {
-    if (maintenanceActive || (window.location.pathname !== '/early-access' && !['#initial-access', '#company-application'].includes(window.location.hash))) return;
-    const content = document.getElementById('content');
-    const observer = new MutationObserver(() => {
-      if (content.classList.contains('in')) {
-        document.getElementById('initial-access')?.scrollIntoView({ behavior: 'smooth' });
-        observer.disconnect();
-      }
-    });
-    if (content) observer.observe(content, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, [maintenanceActive]);
-
-
-  // ══ MAINTENANCE RENDER — returns early, existing page return below is untouched ══
   if (maintenanceActive) {
     return (
-      <div style={{
-        position:"fixed", inset:0, background:"#ffffff", color:"#0a0a0a",
-        display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-        textAlign:"center", padding:24, fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      }}>
-        <div style={{ fontSize:11, fontWeight:600, letterSpacing:"0.22em", textTransform:"uppercase", opacity:0.4, marginBottom:24 }}>Alvryn</div>
-        <div style={{ fontWeight:300, fontSize:"clamp(26px,5vw,44px)", lineHeight:1.3, marginBottom:16, maxWidth:520 }}>
-          We're currently down for maintenance.
-        </div>
-        <p style={{ fontSize:14, opacity:0.5, maxWidth:380, lineHeight:1.6 }}>
-          Alvryn is temporarily unavailable while we work on something behind the scenes. Please check back soon.
-        </p>
+      <div style={{ position: "fixed", inset: 0, background: "#fff", color: "#0a0a0a", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24, fontFamily: "-apple-system, sans-serif" }}>
+        <div style={{ fontWeight: 300, fontSize: "clamp(26px,5vw,44px)", marginBottom: 16 }}>We're currently down for maintenance.</div>
+        <p style={{ fontSize: 14, opacity: 0.5 }}>Please check back soon.</p>
       </div>
     );
   }
-  // ══ END MAINTENANCE RENDER ══
+
+  const navItems = [['top', 'Home'], ['services', 'Services'], ['careers', 'Careers'], ['about', 'About'], ['contact', 'Contact']];
 
   return (
     <>
       <style>{CSS}</style>
       {modal && <Modal id={modal} onClose={() => setModal(null)} />}
 
-      <div id="panel-wrap">
-        <svg id="panel-svg">
-          <path id="panel-path" fill="#0a0a0a"></path>
-        </svg>
-      </div>
+      <div id="panel-wrap"><svg id="panel-svg"><path id="panel-path" fill="#0a0a0a"></path></svg></div>
       <div id="wordmark-wrap">
         <div id="wordmark">
           <span data-letter="A">A</span><span data-letter="L">L</span><span data-letter="V">V</span><span data-letter="R">R</span><span data-letter="Y">Y</span><span data-letter="N">N</span>
@@ -942,72 +427,106 @@ Do not send confidential financial records, passwords or bank details with your 
       </div>
 
       <div id="corner-icon" onClick={() => scrollToId('top')}>
-        <svg viewBox="0 0 100 100">
-          <path fill="#0a0a0a" d="
-            M 26,82
-            C 30,64 36,38 45,20
-            C 47,15 51,15 54,19
-            C 60,28 66,42 70,54
-            C 74,60 78,58 82,58
-            C 84,58 85,60 85,64
-            C 85,70 83,73 78,73
-            C 74,73 70,72 66,70
-            C 62,68 58,62 55,54
-            C 52,46 50,40 48,30
-            C 47,26 45,24 43,25
-            C 38,30 33,42 30,56
-            C 28,64 27,72 26,82
-            Z"/>
-        </svg>
+        <svg viewBox="0 0 100 100"><path fill="#0a0a0a" d="M 26,82 C 30,64 36,38 45,20 C 47,15 51,15 54,19 C 60,28 66,42 70,54 C 74,60 78,58 82,58 C 84,58 85,60 85,64 C 85,70 83,73 78,73 C 74,73 70,72 66,70 C 62,68 58,62 55,54 C 52,46 50,40 48,30 C 47,26 45,24 43,25 C 38,30 33,42 30,56 C 28,64 27,72 26,82 Z"/></svg>
       </div>
       <div id="corner-nav-trigger"></div>
       <div id="corner-nav-links">
-        <button onClick={() => scrollToId('top')}>Home</button>
-        <button onClick={() => scrollToId('products')}>Workforce</button>
-        <button onClick={() => scrollToId('about')}>About</button>
-        <button onClick={() => scrollToId('initial-access')}>Initial access</button>
+        {navItems.map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}
       </div>
 
       <div id="nav-trigger"></div>
       <div id="nav-links">
-        <div className="nav-group">
-          <button onClick={() => scrollToId('top')}>Home</button>
-          <button onClick={() => scrollToId('products')}>Workforce</button>
-        </div>
+        <div className="nav-group">{navItems.slice(0, 2).map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}</div>
         <div className="nav-spacer"></div>
-        <div className="nav-group">
-          <button onClick={() => scrollToId('about')}>About</button>
-          <button onClick={() => scrollToId('initial-access')}>Initial access</button>
-        </div>
+        <div className="nav-group">{navItems.slice(2).map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}</div>
       </div>
 
       <div id="greeting"><span id="greeting-text"></span></div>
 
       <div id="content">
+        <section className="thesis">
+          <h1>Your footage, edited to a standard.</h1>
+          <span className="sub">Alvryn Studio turns raw footage into finished Reels, Shorts and YouTube videos, with a dedicated remote team and a quality check on every delivery.</span>
+          <div className="hero-actions">
+            <a className="btn solid" href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">Start a project</a>
+            <button className="btn line" onClick={() => scrollToId('careers')}>Careers for editors</button>
+          </div>
+          <div className="scroll-cue" id="scroll-cue"><div className="drip"></div></div>
+        </section>
 
-        <ProductLanding intro />
+        <div className="motion-strip"><div className="motion-track" id="motion-track"></div></div>
+
+        <section className="section" id="services">
+          <div className="inner">
+            <h2>What we edit</h2>
+            <p className="lead">One team for short-form and long-form, so a single recording can become a full video and the clips that promote it.</p>
+            <div className="service"><h3>Short-form</h3><div><p>Instagram Reels, YouTube Shorts and TikTok. Tight cuts, animated captions, sound design and platform-ready exports.</p><small>One master edit exports to all three platforms.</small></div></div>
+            <div className="service"><h3>Long-form</h3><div><p>YouTube videos, podcasts, interviews and talking-head content. Story structure, multi-camera cuts, audio cleanup, colour and graphics.</p></div></div>
+            <div className="service"><h3>Repurposing</h3><div><p>We cut a finished long video into short clips you can post across platforms, so your footage works harder.</p></div></div>
+          </div>
+        </section>
+
+        <section className="section process" id="process">
+          <div className="inner">
+            <h2>How a project runs</h2>
+            <p className="lead">The same steps every time, so you never have to chase us.</p>
+            <div className="steps">
+              <div className="step"><b>Brief</b><span>We learn your brand, references and goals.</span></div>
+              <div className="step"><b>Footage</b><span>You share raw files through a shared link.</span></div>
+              <div className="step"><b>Edit</b><span>An editor matched to your style makes the cut.</span></div>
+              <div className="step"><b>Quality check</b><span>We review audio, captions and formatting before you see it.</span></div>
+              <div className="step"><b>Delivery</b><span>You review, request revisions, and get the final files.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="careers">
+          <div className="inner">
+            <h2>Careers</h2>
+            <p className="lead">We are building a network of video editors. Work is freelance and project by project, with no guaranteed volume.</p>
+            <div className="role"><div><h3>Video Editor, Open Call</h3><p>Short-form and long-form editors. Apply with your portfolio and we review every application.</p><div className="meta">Remote · Freelance · Global</div></div><span className="soon">Opening soon</span></div>
+            <div className="role"><div><h3>Alvryn Edit Challenge</h3><p>Edit the same footage as editors around the world. We pick ten finalists, the public votes, and five editors get an invitation to join.</p><div className="meta">Remote · Open competition · Global</div></div><span className="soon">Opening soon</span></div>
+            <p className="careers-note">Applications open here first. Questions meanwhile: <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a></p>
+          </div>
+        </section>
+
+        <section className="section" id="about" style={{ paddingTop: 0 }}>
+          <div className="inner">
+            <p className="about-q">We are a small studio that cares about the details: the cut on the beat, the caption that reads cleanly, the file that arrives on time.</p>
+            <p>Alvryn Studio is part of Alvryn, which also builds other products.</p>
+          </div>
+        </section>
+
+        <section className="contact" id="contact">
+          <div className="contact-inner">
+            <h2>Tell us about your videos</h2>
+            <p>Send a link to your channel and how many videos you post each month. We will reply with how we would work with you.</p>
+            <a className="btn solid" href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">Start a project</a>
+          </div>
+        </section>
 
         <footer>
           <div className="footer-inner">
             <div className="footer-word">ALVRYN</div>
             <div className="footer-cols">
               <div className="footer-col">
-                <div className="head">WORKFORCE</div>
-                <a href="/workforce">Invoice processing & discrepancy review</a>
-                <a href="/trial">Trial run</a>
-                <a href="/how-it-works">How it works</a>
-                <a href="/models">Upcoming models</a>
+                <div className="head">STUDIO</div>
+                <button onClick={() => scrollToId('services')}>Services</button>
+                <button onClick={() => scrollToId('careers')}>Careers</button>
+                <button onClick={() => scrollToId('contact')}>Start a project</button>
+              </div>
+              <div className="footer-col">
+                <div className="head">OTHER PRODUCTS</div>
+                <a href="https://workforce.alvryn.in">Alvryn Workforce</a>
+                <a href="https://solace.alvryn.in">Alvryn Solace</a>
+                <a href="/go">Alvryn Go</a>
               </div>
               <div className="footer-col">
                 <div className="head">COMPANY</div>
                 <button onClick={() => setModal('about')}>About</button>
                 <button onClick={() => setModal('privacy')}>Privacy Policy</button>
                 <button onClick={() => setModal('terms')}>Terms of Use</button>
-                <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer" title="Compose an email to Alvryn in Gmail">Contact ↗</a>
-              </div>
-              <div className="footer-col">
-                <div className="head">GET IN TOUCH</div>
-                <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer" title="Compose an email to Alvryn in Gmail">{COMPANY_EMAIL}</a>
+                <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a>
               </div>
             </div>
             <div className="footer-bottom">
@@ -1019,7 +538,6 @@ Do not send confidential financial records, passwords or bank details with your 
             </div>
           </div>
         </footer>
-
       </div>
     </>
   );
