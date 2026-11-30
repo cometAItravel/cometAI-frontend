@@ -4,10 +4,11 @@ import { COMPANY_EMAIL, COMPANY_GMAIL_URL } from "../companyContact.js";
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Poiret+One&display=swap');
-:root{--ink:#0a0a0a;--paper:#fff;--blue:#292826;--amber:#D9743C;--amber-line:rgba(217,116,60,.32);
+:root{--ink:#0a0a0a;--paper:#F4F2ED;--blue:#292826;--amber:#D9743C;--amber-line:rgba(217,116,60,.32);
 --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--display:'Bricolage Grotesque',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+::selection{background:#DDD5C9;color:#0a0a0a}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);max-width:100vw}
 #panel-wrap{position:fixed;inset:0;z-index:100;pointer-events:none}
 #panel-svg{width:100%;height:100%;display:block}
@@ -19,20 +20,7 @@ text-transform:uppercase;clip-path:inset(0 100% 0 0);transition:clip-path 4s lin
 #corner-icon.visible{opacity:1;pointer-events:auto;cursor:pointer}
 #corner-icon svg{width:100%;height:100%}
 .extract-clone{position:fixed;z-index:104;font-family:'Poiret One',sans-serif;font-weight:500;color:#fff;pointer-events:none;text-transform:uppercase;will-change:transform,opacity}
-#corner-nav-trigger{position:fixed;top:0;left:0;width:220px;height:80px;z-index:99;opacity:0;pointer-events:none}
-#corner-nav-trigger.active{pointer-events:auto}
-#corner-nav-links{position:fixed;top:22px;left:70px;z-index:103;display:flex;align-items:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .4s ease}
-#corner-nav-links.active{opacity:1;pointer-events:auto}
-#corner-nav-links button{font-family:var(--sans);font-size:12px;font-weight:500;color:rgba(10,10,10,.62);background:none;border:none;cursor:pointer;transition:color .25s;white-space:nowrap}
-#corner-nav-links button:hover{color:var(--ink)}
-#nav-trigger{position:fixed;top:0;left:0;right:0;height:130px;z-index:99;opacity:0;pointer-events:none}
-#nav-links{position:fixed;top:0;left:0;right:0;z-index:102;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.16,1,.3,1)}
-#nav-links.active{pointer-events:auto}
-.nav-group{display:flex;align-items:center;gap:26px}
-.nav-group button{font-family:var(--sans);font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.72);background:none;border:none;cursor:pointer;transition:color .25s;white-space:nowrap}
-.nav-group button:hover{color:#fff}
-.nav-spacer{width:150px;flex-shrink:0}
-#greeting{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1.4s cubic-bezier(.16,1,.3,1);background:#fff}
+#greeting{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1.4s cubic-bezier(.16,1,.3,1);background:#F4F2ED}
 #greeting span{font-size:clamp(15px,1.6vw,18px);color:rgba(10,10,10,.55)}
 #content{opacity:0;transition:opacity 1.3s cubic-bezier(.16,1,.3,1)}
 #content.in{opacity:1}
@@ -107,6 +95,28 @@ footer{background:#292826;color:#fff;padding:90px 6% 46px}
 .modal-card h2{font-family:var(--display);font-weight:600;font-size:28px;margin-bottom:24px}
 .modal-body{font-size:14px;line-height:1.85;color:rgba(10,10,10,.6);white-space:pre-line}
 
+#site-nav{position:fixed;top:0;left:0;right:0;z-index:102;pointer-events:none;opacity:0;transition:opacity .6s ease}
+#site-nav.in{opacity:1}
+#site-nav .grp{position:absolute;top:13px;display:flex;gap:8px;pointer-events:auto}
+#site-nav .l{left:84px}#site-nav .r{right:max(6vw,24px)}
+#site-nav button{font:500 13px var(--sans);color:var(--ink);background:rgba(244,242,237,.92);border:1px solid rgba(10,10,10,.14);border-radius:100px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px);transition:background .25s}
+#site-nav button:hover{background:#E9E5DC}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;text-align:left;align-items:center;padding:130px 6% 80px}
+.hero .sub{margin-left:0;margin-right:0}.hero .hero-actions{justify-content:flex-start}.hero .scroll-cue{display:none}
+.flow{display:flex;flex-direction:column;gap:10px;max-width:440px;width:100%;justify-self:end}
+.flow-box{border:1px solid rgba(10,10,10,.14);border-radius:10px;padding:18px 20px;background:rgba(255,255,255,.4)}
+.flow-tag{font-size:12px;color:rgba(10,10,10,.55);margin-bottom:12px}
+.rec{height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#292826 0 46px,#4a4743 46px 48px)}
+.flow-arrow{align-self:center;color:var(--amber);font-size:20px;line-height:1}
+.out-long{height:34px;border-radius:6px;background:#292826;color:#fff;font-size:12px;display:flex;align-items:center;padding:0 12px}
+.shorts{display:flex;gap:8px;margin-top:10px}.shorts i{flex:1;aspect-ratio:9/16;max-height:82px;border-radius:5px;background:var(--amber);opacity:.88}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.three b{font-family:var(--display);font-size:13px;color:var(--amber);display:block;margin-bottom:12px}
+.three h3{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:8px}
+.three p{font-size:14px;line-height:1.7;color:rgba(10,10,10,.6)}
+.careers{background:#E9E5DC}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding:110px 6% 60px}.flow{justify-self:start}.three{grid-template-columns:1fr;gap:28px}}
+@media(max-width:760px){#site-nav .grp{top:72px}#site-nav .l{left:12px}#site-nav .r{right:12px}#site-nav button{font-size:12px;padding:7px 11px}}
 @media(max-width:860px){.section{padding:90px 6%}.steps{grid-template-columns:1fr 1fr}.service{grid-template-columns:1fr;gap:12px}}
 @media(max-width:600px){
 .thesis{padding:100px 6% 80px;min-height:90vh}.section{padding:70px 6%}.steps{grid-template-columns:1fr}
@@ -227,11 +237,9 @@ Please do not send passwords or financial details in a first message.`;
     function resetExtraction() {
       extracted = false;
       document.getElementById('corner-icon').classList.remove('visible');
-      document.getElementById('corner-nav-trigger').classList.remove('active');
-      document.getElementById('corner-nav-links').classList.remove('active');
+      document.getElementById('site-nav').classList.remove('in');
       document.querySelectorAll('.extract-clone').forEach((el) => el.remove());
       panelWrap.style.opacity = '1'; wordWrap.style.opacity = '1'; panelWrap.style.pointerEvents = '';
-      document.getElementById('nav-trigger').style.pointerEvents = 'auto';
     }
 
     function runIntro() {
@@ -277,7 +285,7 @@ Please do not send passwords or financial details in a first message.`;
       }, liftAt);
       setTimeout(() => {
         greeting.style.transition = 'opacity 1.4s cubic-bezier(0.16,1,0.3,1)';
-        armHoverNav(); showGreeting(); armExtractionOnScroll(); settled = true;
+        showGreeting(); armExtractionOnScroll(); settled = true;
       }, liftAt + liftDuration + 250);
     }
 
@@ -313,45 +321,7 @@ Please do not send passwords or financial details in a first message.`;
         cA.style.opacity = '0'; cY.style.opacity = '0';
       });
       setTimeout(() => document.getElementById('corner-icon').classList.add('visible'), 950);
-      setTimeout(() => { cA.remove(); cY.remove(); armCornerNav(); }, 1250);
-    }
-
-    function armCornerNav() {
-      const trigger = document.getElementById('corner-nav-trigger');
-      const links = document.getElementById('corner-nav-links');
-      trigger.classList.add('active');
-      const open = () => links.classList.add('active');
-      const close = (e) => { if (e && links.contains(e.relatedTarget)) return; links.classList.remove('active'); };
-      trigger.addEventListener('mouseenter', open);
-      trigger.addEventListener('mouseleave', close);
-      links.addEventListener('mouseleave', (e) => { if (trigger.contains(e.relatedTarget)) return; links.classList.remove('active'); });
-      let tapOpen = false;
-      trigger.addEventListener('click', () => { tapOpen = !tapOpen; if (tapOpen) open(); else close(); });
-    }
-
-    function armHoverNav() {
-      if (navArmed) return;
-      navArmed = true;
-      const trigger = document.getElementById('nav-trigger');
-      const navLinks = document.getElementById('nav-links');
-      trigger.style.pointerEvents = 'auto';
-      const hoverHalfW = Math.min(0.30 * W, 420, W * 0.44);
-      const hoverDipH = dipH + 4;
-      navLinks.style.height = hoverDipH + 'px';
-      document.querySelector('.nav-spacer').style.width = (word.getBoundingClientRect().width + 56) + 'px';
-      function openNav() {
-        tweenPanel({ edgeH, dipH, dipHalfW }, { edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW, width: W }, 400);
-        navLinks.classList.add('active'); navLinks.style.opacity = '1';
-      }
-      function closeNav() {
-        tweenPanel({ edgeH, dipH: hoverDipH, dipHalfW: hoverHalfW }, { edgeH, dipH, dipHalfW, width: W }, 350);
-        navLinks.classList.remove('active'); navLinks.style.opacity = '0';
-      }
-      trigger.addEventListener('mouseenter', openNav);
-      trigger.addEventListener('mouseleave', (e) => { if (navLinks.contains(e.relatedTarget)) return; closeNav(); });
-      navLinks.addEventListener('mouseleave', (e) => { if (trigger.contains(e.relatedTarget)) return; closeNav(); });
-      let isOpen = false;
-      trigger.addEventListener('click', () => { isOpen = !isOpen; if (isOpen) openNav(); else closeNav(); });
+      setTimeout(() => { cA.remove(); cY.remove(); }, 1250);
     }
 
     function showGreeting() {
@@ -364,6 +334,7 @@ Please do not send passwords or financial details in a first message.`;
       setTimeout(() => { greeting.style.opacity = '0'; greeting.style.pointerEvents = 'none'; }, 2600);
       setTimeout(() => {
         document.getElementById('content').classList.add('in');
+        document.getElementById('site-nav').classList.add('in');
         setTimeout(() => document.getElementById('scroll-cue').classList.add('in'), 600);
       }, 2600 + 1000 - 300);
     }
@@ -412,8 +383,6 @@ Please do not send passwords or financial details in a first message.`;
     );
   }
 
-  const navItems = [['top', 'Home'], ['services', 'Services'], ['careers', 'Careers'], ['about', 'About'], ['contact', 'Contact']];
-
   return (
     <>
       <style>{CSS}</style>
@@ -429,71 +398,53 @@ Please do not send passwords or financial details in a first message.`;
       <div id="corner-icon" onClick={() => scrollToId('top')}>
         <svg viewBox="0 0 100 100"><path fill="#0a0a0a" d="M 26,82 C 30,64 36,38 45,20 C 47,15 51,15 54,19 C 60,28 66,42 70,54 C 74,60 78,58 82,58 C 84,58 85,60 85,64 C 85,70 83,73 78,73 C 74,73 70,72 66,70 C 62,68 58,62 55,54 C 52,46 50,40 48,30 C 47,26 45,24 43,25 C 38,30 33,42 30,56 C 28,64 27,72 26,82 Z"/></svg>
       </div>
-      <div id="corner-nav-trigger"></div>
-      <div id="corner-nav-links">
-        {navItems.map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}
-      </div>
-
-      <div id="nav-trigger"></div>
-      <div id="nav-links">
-        <div className="nav-group">{navItems.slice(0, 2).map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}</div>
-        <div className="nav-spacer"></div>
-        <div className="nav-group">{navItems.slice(2).map(([id, label]) => <button key={id} onClick={() => scrollToId(id)}>{label}</button>)}</div>
+      <div id="site-nav">
+        <div className="grp l"><button onClick={() => scrollToId('how')}>How it works</button><button onClick={() => scrollToId('careers')}>Careers</button></div>
+        <div className="grp r"><button onClick={() => setModal('about')}>About</button><button onClick={() => scrollToId('contact')}>Contact</button></div>
       </div>
 
       <div id="greeting"><span id="greeting-text"></span></div>
 
       <div id="content">
-        <section className="thesis">
-          <h1>Your footage, edited to a standard.</h1>
-          <span className="sub">Alvryn Studio turns raw footage into finished Reels, Shorts and YouTube videos, with a dedicated remote team and a quality check on every delivery.</span>
-          <div className="hero-actions">
-            <a className="btn solid" href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">Start a project</a>
-            <button className="btn line" onClick={() => scrollToId('careers')}>Careers for editors</button>
+        <section className="thesis hero">
+          <div className="hero-text">
+            <h1>Your footage, edited to a standard.</h1>
+            <span className="sub">Alvryn Studio edits Reels, Shorts and YouTube videos for creators and brands. Send raw footage, get finished videos back.</span>
+            <div className="hero-actions">
+              <a className="btn solid" href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">Start a project</a>
+              <button className="btn line" onClick={() => scrollToId('careers')}>I'm an editor</button>
+            </div>
+          </div>
+          <div className="flow" role="img" aria-label="One long recording becomes a finished video plus short clips">
+            <div className="flow-box"><div className="flow-tag">You send one recording</div><div className="rec"></div></div>
+            <div className="flow-arrow">↓</div>
+            <div className="flow-box"><div className="flow-tag">We return</div>
+              <div className="out-long">Finished long video</div>
+              <div className="shorts"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div className="flow-tag" style={{ margin: '10px 0 0' }}>Short clips cut from it, ready to post</div>
+            </div>
           </div>
           <div className="scroll-cue" id="scroll-cue"><div className="drip"></div></div>
         </section>
 
-        <div className="motion-strip"><div className="motion-track" id="motion-track"></div></div>
-
-        <section className="section" id="services">
+        <section className="section" id="how">
           <div className="inner">
-            <h2>What we edit</h2>
-            <p className="lead">One team for short-form and long-form, so a single recording can become a full video and the clips that promote it.</p>
-            <div className="service"><h3>Short-form</h3><div><p>Instagram Reels, YouTube Shorts and TikTok. Tight cuts, animated captions, sound design and platform-ready exports.</p><small>One master edit exports to all three platforms.</small></div></div>
-            <div className="service"><h3>Long-form</h3><div><p>YouTube videos, podcasts, interviews and talking-head content. Story structure, multi-camera cuts, audio cleanup, colour and graphics.</p></div></div>
-            <div className="service"><h3>Repurposing</h3><div><p>We cut a finished long video into short clips you can post across platforms, so your footage works harder.</p></div></div>
-          </div>
-        </section>
-
-        <section className="section process" id="process">
-          <div className="inner">
-            <h2>How a project runs</h2>
-            <p className="lead">The same steps every time, so you never have to chase us.</p>
-            <div className="steps">
-              <div className="step"><b>Brief</b><span>We learn your brand, references and goals.</span></div>
-              <div className="step"><b>Footage</b><span>You share raw files through a shared link.</span></div>
-              <div className="step"><b>Edit</b><span>An editor matched to your style makes the cut.</span></div>
-              <div className="step"><b>Quality check</b><span>We review audio, captions and formatting before you see it.</span></div>
-              <div className="step"><b>Delivery</b><span>You review, request revisions, and get the final files.</span></div>
+            <h2>How it works</h2>
+            <div className="three">
+              <div><b>1</b><h3>Send your footage</h3><p>Share a link to your raw files and tell us what you want.</p></div>
+              <div><b>2</b><h3>We edit and check</h3><p>An editor matched to your style cuts it. We review audio, captions and formatting first.</p></div>
+              <div><b>3</b><h3>Review and download</h3><p>Request revisions, then get final files for every platform.</p></div>
             </div>
           </div>
         </section>
 
-        <section className="section" id="careers">
+        <section className="section careers" id="careers">
           <div className="inner">
             <h2>Careers</h2>
             <p className="lead">We are building a network of video editors. Work is freelance and project by project, with no guaranteed volume.</p>
             <div className="role"><div><h3>Video Editor, Open Call</h3><p>Short-form and long-form editors. Apply with your portfolio and we review every application.</p><div className="meta">Remote · Freelance · Global</div></div><span className="soon">Opening soon</span></div>
             <div className="role"><div><h3>Alvryn Edit Challenge</h3><p>Edit the same footage as editors around the world. We pick ten finalists, the public votes, and five editors get an invitation to join.</p><div className="meta">Remote · Open competition · Global</div></div><span className="soon">Opening soon</span></div>
             <p className="careers-note">Applications open here first. Questions meanwhile: <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a></p>
-          </div>
-        </section>
-
-        <section className="section" id="about" style={{ paddingTop: 0 }}>
-          <div className="inner">
-            <p className="about-q">We are a small studio that cares about the details: the cut on the beat, the caption that reads cleanly, the file that arrives on time.</p>
-            <p>Alvryn Studio is part of Alvryn, which also builds other products.</p>
           </div>
         </section>
 
@@ -511,7 +462,7 @@ Please do not send passwords or financial details in a first message.`;
             <div className="footer-cols">
               <div className="footer-col">
                 <div className="head">STUDIO</div>
-                <button onClick={() => scrollToId('services')}>Services</button>
+                <button onClick={() => scrollToId('how')}>How it works</button>
                 <button onClick={() => scrollToId('careers')}>Careers</button>
                 <button onClick={() => scrollToId('contact')}>Start a project</button>
               </div>
