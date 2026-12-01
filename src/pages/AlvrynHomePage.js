@@ -442,9 +442,9 @@ Please do not send passwords or financial details in a first message.`;
           <div className="inner">
             <h2>Careers</h2>
             <p className="lead">We are building a network of video editors. Work is freelance and project by project, with no guaranteed volume.</p>
-            <div className="role"><div><h3>Video Editor, Open Call</h3><p>Short-form and long-form editors. Apply with your portfolio and we review every application.</p><div className="meta">Remote · Freelance · Global</div></div><span className="soon">Opening soon</span></div>
+            <div className="role"><div><h3>Video Editor, Open Call</h3><p>Short-form and long-form editors. Apply with your portfolio and we review every application.</p><div className="meta">Remote · Freelance · Global</div></div><a className="btn solid" href="/careers/video-editor">Apply</a></div>
             <div className="role"><div><h3>Alvryn Edit Challenge</h3><p>Edit the same footage as editors around the world. We pick ten finalists, the public votes, and five editors get an invitation to join.</p><div className="meta">Remote · Open competition · Global</div></div><span className="soon">Opening soon</span></div>
-            <p className="careers-note">Applications open here first. Questions meanwhile: <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a></p>
+            <p className="careers-note">The Edit Challenge opens soon. Questions: <a href={COMPANY_GMAIL_URL} target="_blank" rel="noopener noreferrer">{COMPANY_EMAIL}</a></p>
           </div>
         </section>
 
