@@ -26,7 +26,7 @@ import { ApplicationPrivacy, ACCESS_STYLES } from "./EarlyAccessExperience";
 import { ProductNavigation, ProductFooter, PRODUCT_STYLES } from "./ProductExperience";
 import { Navigate } from "react-router-dom";
 import PlansPage from "./pages/PlansPage";
-import CareersEditorPage from "./pages/CareersEditorPage";
+import CareersPages from "./pages/CareersPages";
 
 const API = "https://cometai-backend.onrender.com";
 
@@ -832,7 +832,8 @@ function App() {
 <Route path="/go/bookings" element={<GoRoute title="Your Bookings — Alvryn Go"><MyBookings /></GoRoute>} />
 <Route path="/old"      element={<GoRoute title="Alvryn"><LandingPage /></GoRoute>} />
 <Route path="/go/plans" element={<GoRoute title="Plans — Alvryn Go"><PlansPage /></GoRoute>} />
-<Route path="/careers/video-editor" element={<CareersEditorPage />} />
+<Route path="/careers" element={<CareersPages />} />
+<Route path="/careers/:role" element={<CareersPages />} />
 
 <Route path="/ai"       element={<Navigate to="/go/ai"       replace />} />
 <Route path="/search"   element={<Navigate to="/go/search"   replace />} />
