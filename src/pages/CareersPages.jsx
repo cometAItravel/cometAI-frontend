@@ -172,8 +172,15 @@ function Role({ role }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  useEffect(() => { document.title = role.title + " | Alvryn Studio"; window.scrollTo(0, 0); setVals({}); setTracks([]); setDone(false); setAgreed(false); setDataOk(false); }, [role.slug]);
-
+  useEffect(() => {
+  document.title = role.title + " | Alvryn Studio";
+  window.scrollTo(0, 0);
+  setVals({});
+  setTracks([]);
+  setDone(false);
+  setAgreed(false);
+  setDataOk(false);
+}, [role.slug, role.title]);
   const toApply = () => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
   const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
   const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
