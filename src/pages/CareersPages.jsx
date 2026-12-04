@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 const API = "https://alvryn-studio-backend.onrender.com";
-const PAY_NOTE = "These are starting amounts, not guarantees. Amounts may differ by project, and you may be paid a bit more depending on the workload.";
+const PAY_NOTE = "These are starting amounts, not guarantees. Pay can be higher for longer, more complex or more demanding projects, and for heavier workloads.";
 const YEARS = ["Less than 1 year", "1–2 years", "3–5 years", "5+ years"];
 const HOURS = ["Under 10 hours", "10–20 hours", "20–35 hours", "35+ hours"];
 const t = (key, label, req = true, ph = "") => ({ key, label, type: "text", req, ph });
@@ -14,7 +14,7 @@ const CORE = [
   [t("firstName", "First name"), t("lastName", "Last name")],
   [{ key: "email", label: "Email", type: "email", req: true }, { key: "whatsapp", label: "WhatsApp number", type: "tel", req: true, ph: "+91" }],
   [t("city", "City"), t("state", "State")],
-  [t("languages", "Languages you can work in", true, "e.g. English, Hindi, Tamil")],
+  [{ key: "age", label: "Your age (18 or older)", type: "number", req: true, ph: "18 or older" }, t("languages", "Languages you can work in", true, "e.g. English, Hindi")],
   [{ key: "portfolioUrl", label: "Portfolio or showreel link", type: "url", req: true, ph: "https://" }],
   [ta("sampleLinks", "Your 2–3 best samples, one for each level you are applying for", true, "One link per line, with a note on which level it shows")],
   [sel("years", "Experience in this kind of work", YEARS), sel("weeklyHours", "Hours you can give each week", HOURS)],
@@ -31,8 +31,8 @@ const ROLES = [
     tracks: [
       { id: "Standard Short-Form", rate: "from ₹1,080 per video", scope: "Finished video up to 60 seconds from up to 10 minutes of raw footage.", skills: SKILLS_STD_SHORT },
       { id: "Advanced Short-Form", rate: "from ₹1,980 per video", scope: "Finished video up to 90 seconds from up to 15 minutes of raw footage.", skills: SKILLS_ADV_SHORT },
-      { id: "Repurposed Clip, Standard", rate: "from ₹1,080 per clip", scope: "One clip cut from a longer recording we agree on.", skills: ["Find the clip-worthy moment in a long recording", "Clean edit with a strong first line", "Captions and platform-ready export"] },
-      { id: "Repurposed Clip, Advanced", rate: "from ₹1,080 per clip, more for more developed clips", scope: "One more developed clip.", skills: ["Stronger narrative shaping inside the clip", "Animated captions", "Moderate visual and audio treatment"] },
+      { id: "Repurposed Clip, Standard", rate: "from ₹1,080 per clip", scope: "One clip up to 60 seconds, cut from a longer recording. Treated exactly like Standard Short-Form editing, with the same quality bar and the same skills.", skills: ["Find the clip-worthy moment in a long recording", ...SKILLS_STD_SHORT] },
+      { id: "Repurposed Clip, Advanced", rate: "from ₹1,980 per clip", scope: "One clip up to 90 seconds, cut from a longer recording. Treated exactly like Advanced Short-Form editing, with the same quality bar and the same skills.", skills: ["Find the clip-worthy moment in a long recording", ...SKILLS_ADV_SHORT] },
     ],
     extra: [multi("contentTypes", "Content you have edited", ["Talking-head", "Podcast clips", "Vlogs", "Educational", "Business / brand", "Fitness", "Gaming", "Finance / tech", "Fashion / lifestyle", "Ads"]),
       multi("strengths", "Your strongest skills", ["Hooks", "Fast pacing", "Animated captions", "Sound design", "Colour", "Motion graphics", "Storytelling", "B-roll"]),
@@ -58,7 +58,10 @@ const ROLES = [
       t("reelUrl", "Link to your motion reel", true, "https://"), t("timeFor30s", "How long does a 30-second animation usually take you?", true), t("renderSpecs", "Your computer (RAM, GPU) used for rendering", true), WHY] },
   { slug: "thumbnail-graphic-designer", n: "04", group: "Specialists", title: "Thumbnail & Graphic Designer", line: "Thumbnails, covers and graphics people click on.", from: "₹450",
     intro: "You design YouTube thumbnails, podcast covers, social graphics, carousels and title cards from a brand brief. You check spelling, legibility and safe margins before every handoff.",
-    tracks: [{ id: "Thumbnail & Graphic Design", rate: "from ₹630 per thumbnail, ₹1,080 per podcast cover, ₹450 per social graphic", scope: "One defined design at agreed sizes and formats.", skills: ["YouTube thumbnails", "Podcast covers", "Social graphics and carousels", "Title cards and brand graphics", "Follow brand references and platform sizes", "Check spelling, legibility and safe margins"] }],
+    tracks: [
+      { id: "YouTube Thumbnail", rate: "from ₹630 per thumbnail", scope: "One thumbnail at the agreed size and format.", skills: ["Strong, readable thumbnail compositions", "Follow brand references and the client's style", "Check spelling, legibility and safe margins", "Export in the agreed sizes and formats"] },
+      { id: "Podcast Cover", rate: "from ₹1,080 per cover", scope: "One cover design at the agreed sizes.", skills: ["Cover designs that still read well at small sizes", "Follow brand references and platform sizes", "Check spelling, legibility and safe margins"] },
+      { id: "Social Graphic", rate: "from ₹450 per graphic", scope: "One social graphic. Carousels and title cards are agreed per project.", skills: ["Social posts, carousels and title cards", "Follow brand colours, fonts and tone", "Check spelling, legibility and safe margins"] }],
     extra: [multi("tools", "Tools you use", ["Photoshop", "Illustrator", "Figma", "Canva", "Photopea", "Other"]),
       multi("designTypes", "Designs you have made", ["YouTube thumbnails", "Podcast covers", "Social posts", "Carousels", "Title cards", "Presentations"]),
       sel("perDay", "Designs you can finish in a day", ["1–3", "4–8", "9–15", "15+"]), t("niches", "Niches you have designed for", true, "e.g. finance, gaming, fitness"), WHY] },
@@ -76,13 +79,15 @@ const ROLES = [
       sel("usOverlap", "Can you be reachable in US evening hours (India night) when needed?", ["Yes", "Sometimes", "No"]),
       ta("example", "Describe a time you kept several people on a deadline", true), ta("scenario", "An editor says they will miss a delivery by 2 hours. What do you do?", true), WHY] },
 ];
+const GLANCE = { "short-form-editor": "From ₹1,080 per video", "long-form-editor": "From ₹5,850 per video", "motion-graphics-designer": "Project-based, agreed before each project",
+  "thumbnail-graphic-designer": "₹450 to ₹1,080 per design, depending on the type", "audio-engineer-sound-designer": "Project-based, agreed before each project", "production-operations-manager": "Work-based, agreed on selection" };
 const GROUPS = ["Editing", "Specialists", "Operations"];
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Poiret+One&display=swap');
 .cp{--ink:#0a0a0a;--paper:#F4F2ED;--alt:#E9E5DC;--amber:#D9743C;min-height:100vh;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.65}
 .cp *{box-sizing:border-box}.cp h1,.cp h2,.cp h3,.cp p,.cp ul{margin:0}.cp ::selection{background:#DDD5C9}
-.cp-head{display:flex;justify-content:space-between;align-items:center;padding:24px max(6vw,24px);border-bottom:1px solid rgba(10,10,10,.1)}
+.cp-head{position:sticky;top:0;z-index:50;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:24px max(6vw,24px);border-bottom:1px solid rgba(10,10,10,.1)}
 .cp-mark{font-family:'Poiret One',sans-serif;text-transform:uppercase;font-size:26px;letter-spacing:.1em;text-decoration:none;color:var(--ink)}
 .cp-back{font-size:13px;color:rgba(10,10,10,.6);text-decoration:none}
 .cp-w{max-width:1100px;margin:0 auto;padding:0 max(6vw,24px)}
@@ -100,7 +105,7 @@ const CSS = `
 .cp-open{color:var(--amber);border-color:rgba(217,116,60,.4);margin-left:8px}
 .cp-note{margin:56px 0 100px;padding:28px;background:var(--alt);border-radius:8px;font-size:14px;color:rgba(10,10,10,.7)}
 .cp-grid{display:grid;grid-template-columns:1fr 300px;gap:60px;align-items:start}
-.cp-side{position:sticky;top:24px;background:#fff;border:1px solid rgba(10,10,10,.12);border-radius:10px;padding:26px;margin-top:30px}
+.cp-side{position:sticky;top:100px;background:#fff;border:1px solid rgba(10,10,10,.12);border-radius:10px;padding:26px;margin-top:30px}
 .cp-side dl{margin:16px 0}.cp-side dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(10,10,10,.45);margin-top:14px}.cp-side dd{margin:2px 0 0;font-size:14px}
 .cp-btn{font:600 14px -apple-system,sans-serif;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:100px;padding:14px 28px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 .cp-btn:hover{background:#292826}.cp-btn:disabled{opacity:.5;cursor:not-allowed}.cp-side .cp-btn{width:100%}
@@ -111,7 +116,7 @@ const CSS = `
 .cp-track{border:1px solid rgba(10,10,10,.14);border-radius:10px;padding:22px;margin-bottom:14px;background:rgba(255,255,255,.5)}
 .cp-track h3{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:600}.cp-track .r{font-size:13px;color:var(--amber);font-weight:600;margin:4px 0}.cp-track .s{font-size:13px;color:rgba(10,10,10,.55);margin-bottom:10px}
 .cp-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.cp-table td{padding:11px 0;border-top:1px solid rgba(10,10,10,.12);vertical-align:top}.cp-table td:last-child{text-align:right;color:rgba(10,10,10,.65);padding-left:20px}
-.cp-form{background:var(--alt);padding:50px 0 90px;margin-top:40px}
+.cp-form{scroll-margin-top:80px;background:var(--alt);padding:50px 0 90px;margin-top:40px}
 .cp-steps{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 26px}.cp-steps span{font-size:12px;font-weight:600;border:1px solid rgba(10,10,10,.25);border-radius:100px;padding:6px 14px}
 .cp-agree{background:#fff;border:1px solid rgba(10,10,10,.14);border-radius:10px;padding:20px;margin-bottom:24px}
 .cp-form form,.cp-form fieldset{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}
@@ -144,10 +149,19 @@ function Index() {
       {ROLES.filter((r) => r.group === g).map((r) => (
         <a className="cp-row" key={r.slug} href={"/careers/" + r.slug}>
           <span className="cp-n">{r.n}</span><div><h3>{r.title}</h3><p>{r.line}</p></div>
-          <span><span className="cp-chip">{r.from === "Per project" || r.from.startsWith("Agreed") ? r.from : "From " + r.from}</span><span className="cp-chip cp-open">Open</span></span>
+          <span><span className="cp-chip">Remote · Freelance</span><span className="cp-chip cp-open">Open</span></span>
         </a>))}</div>))}
     <p className="cp-note">Work is freelance, project by project, with no guaranteed volume. We are hiring in India now and expect to hire abroad later.</p>
   </div></Shell>);
+}
+
+function Field({ f, vals, set, flip }) {
+  const v = vals[f.key];
+  if (f.type === "multi") return (<label>{f.label}<span className="cp-pills">{f.opts.map((o) => { const on = (v || []).includes(o);
+    return <label key={o} className={"cp-pill" + (on ? " on" : "")}><input type="checkbox" checked={on} onChange={() => set(f.key, flip(v || [], o))} />{o}</label>; })}</span></label>);
+  if (f.type === "select") return (<label>{f.label}<select value={v || ""} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select></label>);
+  if (f.type === "textarea") return (<label>{f.label}<textarea maxLength={1500} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
+  return (<label>{f.label}<input type={f.type} maxLength={300} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
 }
 
 function Role({ role }) {
@@ -158,33 +172,18 @@ function Role({ role }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
- useEffect(() => {
-  document.title = role.title + " | Alvryn Studio";
-  window.scrollTo(0, 0);
-  setVals({});
-  setTracks([]);
-  setDone(false);
-  setAgreed(false);
-  setDataOk(false);
-}, [role.slug, role.title]);
+  useEffect(() => { document.title = role.title + " | Alvryn Studio"; window.scrollTo(0, 0); setVals({}); setTracks([]); setDone(false); setAgreed(false); setDataOk(false); }, [role.slug]);
 
   const toApply = () => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
   const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
   const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
   const fields = [...CORE.flat(), ...role.extra];
 
-  function Field({ f }) {
-    const v = vals[f.key];
-    if (f.type === "multi") return (<label>{f.label}<span className="cp-pills">{f.opts.map((o) => { const on = (v || []).includes(o);
-      return <label key={o} className={"cp-pill" + (on ? " on" : "")}><input type="checkbox" checked={on} onChange={() => set(f.key, flip(v || [], o))} />{o}</label>; })}</span></label>);
-    if (f.type === "select") return (<label>{f.label}<select value={v || ""} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select></label>);
-    if (f.type === "textarea") return (<label>{f.label}<textarea maxLength={1500} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
-    return (<label>{f.label}<input type={f.type} maxLength={300} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
-  }
-
   async function submit(e) {
     e.preventDefault(); setError("");
-    if (!tracks.length) return setError("Choose at least one level you are applying for.");
+    if (!tracks.length) return setError("Choose at least one option you are applying for.");
+    const age = Number(vals.age);
+    if (!Number.isInteger(age) || age < 18) return setError("You must be 18 or older to apply.");
     const miss = fields.filter((f) => f.req && (f.type === "multi" ? !(vals[f.key] || []).length : !String(vals[f.key] || "").trim()));
     if (miss.length) return setError("Please complete: " + miss.map((m) => m.label).join("; ") + ".");
     if (!agreed || !dataOk) return setError("Please tick both agreement boxes.");
@@ -206,12 +205,12 @@ function Role({ role }) {
       <div className="cp-grid"><div>
         <section className="cp-sec"><h2>The honest part first</h2>
           <ul className="cp-hard">
-            <li>Work is not guaranteed. Projects are assigned one at a time, depending on client demand, your skills and your availability.</li>
-            <li>Pay is not guaranteed either. You are paid for the work you complete, so your income depends on the work assigned to you.</li>
-            <li>The amounts on this page are starting amounts. They may differ by project.</li>
-            <li>Deadlines are firm. Late or poor-quality work may mean fewer assignments, and we may adjust pay for it.</li>
-            <li>You will start with trial work, and the first two trial edits are unpaid.</li>
-            <li>Clients give feedback, and you are expected to handle it professionally.</li>
+            <li>Work is not guaranteed. We assign projects one at a time, based on what clients need, your skills and your availability. Some weeks can be busy and some can be quiet.</li>
+            <li>Pay is not guaranteed either. You are paid for the work you complete, so what you earn depends on the work you are given.</li>
+            <li>The amounts on this page are where pay starts. They are not fixed rates, and they can change from project to project.</li>
+            <li>Deadlines matter. If work is late or below the quality we agreed, you may get fewer projects, and we may adjust what you are paid for that piece.</li>
+            <li>You begin with trial work. We may ask for two trial pieces, and those first two are unpaid.</li>
+            <li>Clients review everything we deliver, and you will be asked to make changes. We expect you to take feedback calmly and professionally.</li>
           </ul></section>
 
         <section className="cp-sec"><h2>What you will do</h2>
@@ -227,13 +226,12 @@ function Role({ role }) {
           <p>When and how payments are made is explained in writing once you are selected.</p></section>
 
         <section className="cp-sec"><h2>Revisions</h2>
-          <table className="cp-table"><tbody>
-            <tr><td>First consolidated revision round</td><td>Included in your pay</td></tr>
-            <tr><td>Second consolidated revision round</td><td>Included in your pay</td></tr>
-            <tr><td>Correcting your own mistakes</td><td>Never extra</td></tr>
-            <tr><td>Minor timing, text, audio or footage changes within scope</td><td>Included</td></tr>
-            <tr><td>Third or later revision round</td><td>May be paid extra</td></tr>
-            <tr><td>New concept or major scope change</td><td>Quoted separately</td></tr></tbody></table></section>
+          <p>After we deliver a draft, the client reviews it and sends all their feedback together. You then make those changes. That is one revision round.</p>
+          <ul style={{ marginTop: 12 }}>
+            <li>Your pay covers the first two revision rounds.</li>
+            <li>Fixing your own mistakes is always part of the job and never counts as a round.</li>
+            <li>Small tweaks, like a typo, a timing change or a sound level, are part of the job too.</li>
+            <li>If a client wants more than two rounds, or a completely different idea, we tell you whether it is paid extra before you start the extra work.</li></ul></section>
 
         <section className="cp-sec"><h2>Trial edits</h2>
           <p>We may ask for two trial edits, and they are unpaid. From the third trial, you are paid. We tell you the brief and deadline before you start. We never give your trial work to a client or post it publicly without your permission.</p></section>
@@ -242,26 +240,27 @@ function Role({ role }) {
           <p>You can work with other clients and studios while you work with us. We ask that your Alvryn work is on time, good in quality and confidential. If that stops being true, we may give you less work or stop assigning it.</p></section>
 
         <section className="cp-sec cp-good"><h2>What you get in return</h2>
-          <ul><li>Real client projects, with a clear brief approved before you begin.</li><li>A team that handles clients, so you can focus on the craft.</li><li>A quality check that protects your reputation.</li><li>Extra pay when the workload is heavier, and more work as you prove yourself.</li><li>Work from anywhere in India, on a flexible schedule.</li></ul></section>
+          <ul><li>Real client projects, with a brief the client has approved before you begin.</li><li>A team that handles the clients, so you can focus on the craft.</li><li>A quality check before delivery that protects your reputation.</li><li>Pay can rise on longer, more complex or heavier projects.</li><li>Consistently strong people are first in line for more work. As the studio grows, we will consider our best people for a full-time role with higher pay.</li><li>Work from anywhere in India, on a flexible schedule.</li></ul></section>
       </div>
       <aside className="cp-side"><p className="cp-eye">At a glance</p><dl>
         <dt>Type</dt><dd>Freelance, project by project</dd><dt>Location</dt><dd>Remote, India</dd>
-        <dt>Starting pay</dt><dd>{role.from}</dd><dt>Status</dt><dd>Open</dd></dl>
+        <dt>Starting pay</dt><dd>{GLANCE[role.slug]}</dd><dt>Age</dt><dd>18 or older</dd><dt>Status</dt><dd>Open</dd></dl>
         <button className="cp-btn" onClick={toApply}>Read, agree and apply</button></aside></div>
     </div>
 
     <section className="cp-form" id="apply"><div className="cp-w" style={{ maxWidth: 780 }}>
       {done ? (<div className="cp-ok"><h3>Application received</h3><p>Thank you. We sent a confirmation to your email. We review every application and contact the people we move forward with.</p></div>) : (<>
         <h2 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 32 }}>Apply for {role.title}</h2>
+        <p style={{ fontSize: 14, marginTop: 6 }}>You must be 18 or older to work with Alvryn.</p>
         <div className="cp-steps"><span>1 Read</span><span>2 Agree</span><span>3 Apply</span></div>
         <div className="cp-agree">
           <label className="cp-pill" style={{ display: "flex" }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />I have read this page. I understand that work and pay are not guaranteed.</label>
           <label className="cp-pill" style={{ display: "flex", marginTop: 8 }}><input type="checkbox" checked={dataOk} onChange={(e) => setDataOk(e.target.checked)} />Alvryn may store these details to assess my application and contact me.</label></div>
         <form onSubmit={submit}><fieldset disabled={!agreed || !dataOk}>
           {error && <div className="cp-err" role="alert">{error}</div>}
-          <label>Levels you are applying for<span className="cp-pills">{role.tracks.map((tr) => <label key={tr.id} className={"cp-pill" + (tracks.includes(tr.id) ? " on" : "")}><input type="checkbox" checked={tracks.includes(tr.id)} onChange={() => setTracks(flip(tracks, tr.id))} />{tr.id}</label>)}</span></label>
-          {CORE.map((row, i) => <div key={i} className={row.length > 1 ? "cp-r2" : ""}>{row.map((f) => <Field key={f.key} f={f} />)}</div>)}
-          {role.extra.map((f) => <Field key={f.key} f={f} />)}
+          <label>What you are applying for<span className="cp-pills">{role.tracks.map((tr) => <label key={tr.id} className={"cp-pill" + (tracks.includes(tr.id) ? " on" : "")}><input type="checkbox" checked={tracks.includes(tr.id)} onChange={() => setTracks(flip(tracks, tr.id))} />{tr.id}</label>)}</span></label>
+          {CORE.map((row, i) => <div key={i} className={row.length > 1 ? "cp-r2" : ""}>{row.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} />)}</div>)}
+          {role.extra.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} />)}
           <div className="cp-hp" aria-hidden="true"><label>Website<input type="text" tabIndex={-1} autoComplete="off" value={vals.website || ""} onChange={(e) => set("website", e.target.value)} /></label></div>
           <div><button className="cp-btn" type="submit" disabled={busy}>{busy ? "Sending…" : "Submit application"}</button></div>
         </fieldset></form></>)}
