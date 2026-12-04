@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 
 const API = "https://alvryn-studio-backend.onrender.com";
+const TURNSTILE_SITE_KEY = ""; // paste your Cloudflare Turnstile site key here to switch bot protection on
+const MAIL = "hellothealvryn@gmail.com";
+const MAILTO = "https://mail.google.com/mail/?view=cm&to=" + MAIL;
 const PAY_NOTE = "These are starting amounts, not guarantees. Pay can be higher for longer, more complex or more demanding projects, and for heavier workloads.";
 const YEARS = ["Less than 1 year", "1–2 years", "3–5 years", "5+ years"];
 const HOURS = ["Under 10 hours", "10–20 hours", "20–35 hours", "35+ hours"];
@@ -14,9 +17,10 @@ const CORE = [
   [t("firstName", "First name"), t("lastName", "Last name")],
   [{ key: "email", label: "Email", type: "email", req: true }, { key: "whatsapp", label: "WhatsApp number", type: "tel", req: true, ph: "+91" }],
   [t("city", "City"), t("state", "State")],
-  [{ key: "age", label: "Your age (18 or older)", type: "number", req: true, ph: "18 or older" }, t("languages", "Languages you can work in", true, "e.g. English, Hindi")],
+  [{ key: "age", label: "Your age (you must be 18 or older)", type: "number", req: true, ph: "18 or older" }, t("languages", "Languages you can work in", true, "e.g. English, Hindi")],
   [{ key: "portfolioUrl", label: "Portfolio or showreel link", type: "url", req: true, ph: "https://" }],
-  [ta("sampleLinks", "Your 2–3 best samples, one for each level you are applying for", true, "One link per line, with a note on which level it shows")],
+  [{ ...ta("sampleLinks", "Links to your best work for this role", true, "One link per line, then a short note, e.g. Advanced short, 45 seconds"), help: "Share 2 or 3 links. If you are applying for more than one option above, include at least one example for each option." }],
+  [{ ...t("expectedPay", "Your expected pay (a range is fine)", true, "e.g. ₹1,000 to ₹1,500 per short video"), help: "Tell us what you would like to earn for this work. It helps us match you fairly and is not a promise of any amount." }],
   [sel("years", "Experience in this kind of work", YEARS), sel("weeklyHours", "Hours you can give each week", HOURS)],
   [sel("startWhen", "When could you start?", ["Immediately", "Within 1 week", "Within 2 weeks", "Within a month"]), sel("withClients", "Have you worked with paying clients?", ["Never", "A few times", "Regularly"])],
 ];
@@ -77,17 +81,20 @@ const ROLES = [
     extra: [multi("tools", "Tools you have used", ["Trello", "Notion", "Asana", "ClickUp", "Slack", "Google Sheets", "Frame.io"]),
       sel("teamSize", "People you have coordinated before", ["None", "1–5", "6–15", "15+"]), sel("videoKnowledge", "Your video knowledge", ["None", "Basic", "I can judge edit quality"]),
       sel("usOverlap", "Can you be reachable in US evening hours (India night) when needed?", ["Yes", "Sometimes", "No"]),
-      ta("example", "Describe a time you kept several people on a deadline", true), ta("scenario", "An editor says they will miss a delivery by 2 hours. What do you do?", true), WHY] },
+      ta("example", "Tell us about a time you had to make sure several people finished their work on time", true, "What was the situation, and what did you do?"), ta("scenario", "Imagine an editor tells you, 2 hours before a client deadline, that they will be late. What would you do?", true), WHY] },
 ];
 const GLANCE = { "short-form-editor": "From ₹1,080 per video", "long-form-editor": "From ₹5,850 per video", "motion-graphics-designer": "Project-based, agreed before each project",
   "thumbnail-graphic-designer": "₹450 to ₹1,080 per design, depending on the type", "audio-engineer-sound-designer": "Project-based, agreed before each project", "production-operations-manager": "Work-based, agreed on selection" };
+const OVR = { "production-operations-manager": {
+  portfolioUrl: { key: "portfolioUrl", label: "LinkedIn profile or a link to your work", type: "url", req: true, ph: "https://" },
+  sampleLinks: { ...ta("sampleLinks", "Anything else that shows how you work (optional)", false, "e.g. a project board, a process document or a plan you ran"), help: "Links are enough. Leave this empty if you have nothing to share." } } };
 const GROUPS = ["Editing", "Specialists", "Operations"];
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Poiret+One&display=swap');
 .cp{--ink:#0a0a0a;--paper:#F4F2ED;--alt:#E9E5DC;--amber:#D9743C;min-height:100vh;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.65}
 .cp *{box-sizing:border-box}.cp h1,.cp h2,.cp h3,.cp p,.cp ul{margin:0}.cp ::selection{background:#DDD5C9}
-.cp-head{position:sticky;top:0;z-index:50;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:24px max(6vw,24px);border-bottom:1px solid rgba(10,10,10,.1)}
+.cp-head{position:sticky;top:0;z-index:50;background:var(--paper);display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:24px max(6vw,24px);border-bottom:1px solid rgba(10,10,10,.1)}
 .cp-mark{font-family:'Poiret One',sans-serif;text-transform:uppercase;font-size:26px;letter-spacing:.1em;text-decoration:none;color:var(--ink)}
 .cp-back{font-size:13px;color:rgba(10,10,10,.6);text-decoration:none}
 .cp-w{max-width:1100px;margin:0 auto;padding:0 max(6vw,24px)}
@@ -130,13 +137,39 @@ const CSS = `
 .cp-err{border:1px solid #e4c9b8;background:#fff7f0;color:#853d20;padding:12px 16px;border-radius:6px;font-size:13px}
 .cp-ok{background:#fff;border-radius:10px;padding:40px}.cp-ok h3{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;margin-bottom:10px}
 .cp-hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.cp-back{justify-self:end}
+.cp-ttl{justify-self:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:16px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.cp-ttl.on{opacity:1;transform:none}
+.cp-g{display:grid;gap:8px}.cp-gl{font-size:13px;font-weight:500;display:grid;gap:3px}
+.cp-help{font-weight:400;font-size:12px;color:rgba(10,10,10,.55);line-height:1.5}
+.cp-fe{color:#a4501f;font-size:12px;font-weight:500}
+.cp .bad input,.cp .bad select,.cp .bad textarea{border-color:var(--amber);background:#fff8f1}
+.cp-g.bad{border-left:3px solid var(--amber);padding-left:12px}
+.cp-fgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start}.cp-fgrid.one{grid-template-columns:minmax(0,760px)}
+.cp-aside{position:sticky;top:100px;background:#fff;border:1px solid rgba(10,10,10,.12);border-radius:10px;padding:24px;font-size:13px;display:grid;gap:20px;margin-top:6px}
+.cp-aside p,.cp-aside li{font-size:13px;color:rgba(10,10,10,.7)}.cp-aside ol{padding-left:18px;margin:8px 0 0;display:grid;gap:6px}
+.cp-bar{height:6px;background:rgba(10,10,10,.1);border-radius:6px;overflow:hidden;margin-top:10px}.cp-bar i{display:block;height:100%;background:var(--amber);transition:width .3s}
+.cp-msg{border:1px solid #e4c9b8;background:#fff7f0;color:#853d20;padding:14px 16px;border-radius:6px;font-size:14px;scroll-margin-top:120px}
+.cp-foot{padding:34px 0 50px;font-size:14px;color:rgba(10,10,10,.65);border-top:1px solid rgba(10,10,10,.12)}.cp-foot a{color:var(--ink)}
+@media(max-width:900px){.cp-fgrid{grid-template-columns:1fr}.cp-aside{position:static}}
+@media(max-width:640px){.cp-mark{font-size:20px}.cp-ttl{font-size:13px}}
 @media(max-width:860px){.cp-grid{grid-template-columns:1fr;gap:0}.cp-side{position:static;margin-top:0;margin-bottom:10px}}
 @media(max-width:640px){.cp-row{grid-template-columns:36px 1fr;gap:12px}.cp-row .cp-chip{grid-column:2;justify-self:start}.cp-r2{grid-template-columns:1fr}.cp-hero{padding:56px 0 30px}}
 `;
 
-function Shell({ children }) {
+function Shell({ children, title }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!title) return undefined;
+    const onScroll = () => setShow(window.scrollY > 380);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [title]);
   return (<div className="cp"><style>{CSS}</style>
-    <header className="cp-head"><a className="cp-mark" href="/">Alvryn</a><a className="cp-back" href="/careers">All roles</a></header>{children}</div>);
+    <header className="cp-head"><a className="cp-mark" href="/">Alvryn</a><span className={"cp-ttl" + (show ? " on" : "")}>{title}</span><a className="cp-back" href="/careers">All roles</a></header>
+    {children}
+    <footer className="cp-foot"><div className="cp-w">Contact us for any enquiries: <a href={MAILTO} target="_blank" rel="noopener noreferrer">{MAIL}</a></div></footer></div>);
 }
 
 function Index() {
@@ -151,17 +184,20 @@ function Index() {
           <span className="cp-n">{r.n}</span><div><h3>{r.title}</h3><p>{r.line}</p></div>
           <span><span className="cp-chip">Remote · Freelance</span><span className="cp-chip cp-open">Open</span></span>
         </a>))}</div>))}
-    <p className="cp-note">Work is freelance, project by project, with no guaranteed volume. We are hiring in India now and expect to hire abroad later.</p>
+    <p className="cp-note">Work is freelance and project by project. We are hiring in India now and expect to hire abroad later.</p>
   </div></Shell>);
 }
 
-function Field({ f, vals, set, flip }) {
+function Field({ f, vals, set, flip, err }) {
   const v = vals[f.key];
-  if (f.type === "multi") return (<label>{f.label}<span className="cp-pills">{f.opts.map((o) => { const on = (v || []).includes(o);
-    return <label key={o} className={"cp-pill" + (on ? " on" : "")}><input type="checkbox" checked={on} onChange={() => set(f.key, flip(v || [], o))} />{o}</label>; })}</span></label>);
-  if (f.type === "select") return (<label>{f.label}<select value={v || ""} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select></label>);
-  if (f.type === "textarea") return (<label>{f.label}<textarea maxLength={1500} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
-  return (<label>{f.label}<input type={f.type} maxLength={300} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} /></label>);
+  const head = (<>{f.label}{f.help && <small className="cp-help">{f.help}</small>}</>);
+  const msg = err ? <small className="cp-fe">{err}</small> : null;
+  const id = "f-" + f.key;
+  if (f.type === "multi") return (<div className={"cp-g" + (err ? " bad" : "")} id={id}><span className="cp-gl">{head}</span><span className="cp-pills">{f.opts.map((o) => { const on = (v || []).includes(o);
+    return <label key={o} className={"cp-pill" + (on ? " on" : "")}><input type="checkbox" checked={on} onChange={() => set(f.key, flip(v || [], o))} />{o}</label>; })}</span>{msg}</div>);
+  if (f.type === "select") return (<label id={id} className={err ? "bad" : undefined}>{head}<select value={v || ""} onChange={(e) => set(f.key, e.target.value)}><option value="">Choose…</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select>{msg}</label>);
+  if (f.type === "textarea") return (<label id={id} className={err ? "bad" : undefined}>{head}<textarea maxLength={1500} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} />{msg}</label>);
+  return (<label id={id} className={err ? "bad" : undefined}>{head}<input type={f.type} maxLength={300} placeholder={f.ph} value={v || ""} onChange={(e) => set(f.key, e.target.value)} />{msg}</label>);
 }
 
 function Role({ role }) {
@@ -170,58 +206,90 @@ function Role({ role }) {
   const [agreed, setAgreed] = useState(false);
   const [dataOk, setDataOk] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [errs, setErrs] = useState({});
+  const [formErr, setFormErr] = useState("");
   const [done, setDone] = useState(false);
-  useEffect(() => {
-  document.title = role.title + " | Alvryn Studio";
-  window.scrollTo(0, 0);
-  setVals({});
-  setTracks([]);
-  setDone(false);
-  setAgreed(false);
-  setDataOk(false);
-}, [role.slug, role.title]);
-  const toApply = () => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
-  const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
-  const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
-  const fields = [...CORE.flat(), ...role.extra];
+  const [ts, setTs] = useState("");
+  const tsRef = useRef(null);
+  const openedAt = useRef(Date.now());
 
-  async function submit(e) {
-    e.preventDefault(); setError("");
-    if (!tracks.length) return setError("Choose at least one option you are applying for.");
-    const age = Number(vals.age);
-    if (!Number.isInteger(age) || age < 18) return setError("You must be 18 or older to apply.");
-    const miss = fields.filter((f) => f.req && (f.type === "multi" ? !(vals[f.key] || []).length : !String(vals[f.key] || "").trim()));
-    if (miss.length) return setError("Please complete: " + miss.map((m) => m.label).join("; ") + ".");
-    if (!agreed || !dataOk) return setError("Please tick both agreement boxes.");
+  useEffect(() => {
+    document.title = role.title + " | Alvryn Studio"; window.scrollTo(0, 0);
+    setVals({}); setTracks([]); setDone(false); setAgreed(false); setDataOk(false); setErrs({}); setFormErr(""); openedAt.current = Date.now();
+  }, [role.slug, role.title]);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || done) return undefined;
+    let id;
+    const draw = () => { if (window.turnstile && tsRef.current && id === undefined) id = window.turnstile.render(tsRef.current, { sitekey: TURNSTILE_SITE_KEY, callback: setTs, "expired-callback": () => setTs("") }); };
+    if (window.turnstile) draw();
+    else { const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true; sc.onload = draw; document.head.appendChild(sc); }
+    return () => { if (id !== undefined && window.turnstile) window.turnstile.remove(id); };
+  }, [done]);
+
+  const toApply = () => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
+  const set = (k, v) => { setVals((s) => ({ ...s, [k]: v })); setErrs((e) => (e[k] ? { ...e, [k]: undefined } : e)); };
+  const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+  const ovr = OVR[role.slug] || {};
+  const coreRows = CORE.map((row) => row.map((f) => ovr[f.key] || f));
+  const fields = [...coreRows.flat(), ...role.extra];
+  const reqFields = fields.filter((f) => f.req);
+  const filled = (f) => (f.type === "multi" ? (vals[f.key] || []).length > 0 : String(vals[f.key] || "").trim() !== "");
+  const doneCount = reqFields.filter(filled).length + (tracks.length ? 1 : 0);
+  const total = reqFields.length + 1;
+
+  function validate() {
+    const e = {};
+    if (!tracks.length) e.tracks = "Pick at least one option.";
+    fields.forEach((f) => { if (f.req && !filled(f)) e[f.key] = f.type === "select" || f.type === "multi" ? "Please choose an option." : "Please fill this in."; });
+    if (String(vals.age || "").trim() && (!Number.isInteger(Number(vals.age)) || Number(vals.age) < 18)) e.age = "You must be 18 or older to apply.";
+    if (vals.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vals.email.trim())) e.email = "Please enter a valid email address.";
+    if (vals.portfolioUrl && !/^https?:\/\//i.test(vals.portfolioUrl.trim())) e.portfolioUrl = "Start the link with https://";
+    return e;
+  }
+
+  async function submit(ev) {
+    ev.preventDefault(); setFormErr("");
+    const found = validate(); setErrs(found);
+    const keys = Object.keys(found);
+    if (keys.length) {
+      setFormErr("Almost there. " + keys.length + (keys.length === 1 ? " answer needs" : " answers need") + " your attention. We have marked " + (keys.length === 1 ? "it" : "them") + " in orange.");
+      document.getElementById("f-" + keys[0])?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (TURNSTILE_SITE_KEY && !ts) { setFormErr("Please complete the quick check above the button to show you are a person."); return; }
     const core = ["firstName", "lastName", "email", "whatsapp", "city", "state", "portfolioUrl"];
     const answers = {}; fields.forEach((f) => { if (!core.includes(f.key)) answers[f.key] = vals[f.key] || (f.type === "multi" ? [] : ""); });
     setBusy(true);
     try {
       const res = await fetch(API + "/studio/applications", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: role.slug, tracks, ...Object.fromEntries(core.map((k) => [k, vals[k] || ""])), answers, consent: true, website: vals.website || "" }) });
+        body: JSON.stringify({ role: role.slug, tracks, ...Object.fromEntries(core.map((k) => [k, vals[k] || ""])), answers, consent: true, website: vals.website || "", elapsedMs: Date.now() - openedAt.current, turnstile: ts }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Something went wrong. Please try again.");
       setDone(true); toApply();
-    } catch (err) { setError(err.message || "Could not reach the server. Please try again in a minute."); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setFormErr(err.message || "Could not reach the server. Please wait a minute and try again.");
+      if (window.turnstile) window.turnstile.reset();
+      setTs("");
+      setTimeout(() => document.getElementById("form-msg")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    } finally { setBusy(false); }
   }
 
-  return (<Shell>
+  const picked = role.tracks.filter((tr) => tracks.includes(tr.id));
+  return (<Shell title={role.title}>
     <div className="cp-w"><section className="cp-hero" style={{ paddingBottom: 20 }}><p className="cp-eye">{role.group} · Role {role.n} of 06</p><h1>{role.title}</h1><p className="cp-lead">{role.intro}</p></section>
       <div className="cp-grid"><div>
         <section className="cp-sec"><h2>The honest part first</h2>
           <ul className="cp-hard">
-            <li>Work is not guaranteed. We assign projects one at a time, based on what clients need, your skills and your availability. Some weeks can be busy and some can be quiet.</li>
-            <li>Pay is not guaranteed either. You are paid for the work you complete, so what you earn depends on the work you are given.</li>
-            <li>The amounts on this page are where pay starts. They are not fixed rates, and they can change from project to project.</li>
+            <li>This is freelance work. There is no fixed monthly salary and no set number of projects. Projects come as clients need them, so some weeks are busy and some are quiet.</li>
+            <li>You are paid for each project you complete, so what you earn grows with the work you take on. The amounts on this page are where pay starts, and they can change from project to project.</li>
             <li>Deadlines matter. If work is late or below the quality we agreed, you may get fewer projects, and we may adjust what you are paid for that piece.</li>
             <li>You begin with trial work. We may ask for two trial pieces, and those first two are unpaid.</li>
             <li>Clients review everything we deliver, and you will be asked to make changes. We expect you to take feedback calmly and professionally.</li>
           </ul></section>
 
         <section className="cp-sec"><h2>What you will do</h2>
-          {role.tracks.map((tr) => (<div className="cp-track" key={tr.id}><h3>{tr.id}</h3><p className="r">Starting rate: {tr.rate}</p><p className="s">{tr.scope}</p><ul>{tr.skills.map((s) => <li key={s}>{s}</li>)}</ul></div>))}</section>
+          {role.tracks.map((tr) => (<div className="cp-track" key={tr.id}><h3>{tr.id}</h3><p className="r">Starting rate: {tr.rate}</p><p className="s">{tr.scope}</p><ul>{tr.skills.map((x) => <li key={x}>{x}</li>)}</ul></div>))}</section>
 
         <section className="cp-sec"><h2>How you will work</h2>
           <ul><li>The client approves the brief and creative direction before production starts.</li><li>We assign you a project with a deadline, assets and instructions.</li><li>You edit, then check your own work.</li><li>We run a quality check before the client sees anything.</li><li>The client sends feedback, and you handle the revisions.</li><li>We deliver, and your work is recorded for payment.</li></ul>
@@ -255,22 +323,33 @@ function Role({ role }) {
         <button className="cp-btn" onClick={toApply}>Read, agree and apply</button></aside></div>
     </div>
 
-    <section className="cp-form" id="apply"><div className="cp-w" style={{ maxWidth: 780 }}>
+    <section className="cp-form" id="apply"><div className={"cp-w cp-fgrid" + (done ? " one" : "")}>
+      <div>
       {done ? (<div className="cp-ok"><h3>Application received</h3><p>Thank you. We sent a confirmation to your email. We review every application and contact the people we move forward with.</p></div>) : (<>
         <h2 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 32 }}>Apply for {role.title}</h2>
         <p style={{ fontSize: 14, marginTop: 6 }}>You must be 18 or older to work with Alvryn.</p>
         <div className="cp-steps"><span>1 Read</span><span>2 Agree</span><span>3 Apply</span></div>
-        <div className="cp-agree">
-          <label className="cp-pill" style={{ display: "flex" }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />I have read this page. I understand that work and pay are not guaranteed.</label>
+        <div className="cp-agree" id="f-agree">
+          <label className="cp-pill" style={{ display: "flex" }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />I have read this page and understand how the work and the pay work.</label>
           <label className="cp-pill" style={{ display: "flex", marginTop: 8 }}><input type="checkbox" checked={dataOk} onChange={(e) => setDataOk(e.target.checked)} />Alvryn may store these details to assess my application and contact me.</label></div>
-        <form onSubmit={submit}><fieldset disabled={!agreed || !dataOk}>
-          {error && <div className="cp-err" role="alert">{error}</div>}
-          <label>What you are applying for<span className="cp-pills">{role.tracks.map((tr) => <label key={tr.id} className={"cp-pill" + (tracks.includes(tr.id) ? " on" : "")}><input type="checkbox" checked={tracks.includes(tr.id)} onChange={() => setTracks(flip(tracks, tr.id))} />{tr.id}</label>)}</span></label>
-          {CORE.map((row, i) => <div key={i} className={row.length > 1 ? "cp-r2" : ""}>{row.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} />)}</div>)}
-          {role.extra.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} />)}
+        <form onSubmit={submit} noValidate><fieldset disabled={!agreed || !dataOk}>
+          <div className={"cp-g" + (errs.tracks ? " bad" : "")} id="f-tracks"><span className="cp-gl">What you are applying for</span>
+            <span className="cp-pills">{role.tracks.map((tr) => <label key={tr.id} className={"cp-pill" + (tracks.includes(tr.id) ? " on" : "")}><input type="checkbox" checked={tracks.includes(tr.id)} onChange={() => { setTracks(flip(tracks, tr.id)); setErrs((e) => ({ ...e, tracks: undefined })); }} />{tr.id}</label>)}</span>
+            {errs.tracks && <small className="cp-fe">{errs.tracks}</small>}</div>
+          {coreRows.map((row, i) => <div key={i} className={row.length > 1 ? "cp-r2" : ""}>{row.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} err={errs[f.key]} />)}</div>)}
+          {role.extra.map((f) => <Field key={f.key} f={f} vals={vals} set={set} flip={flip} err={errs[f.key]} />)}
           <div className="cp-hp" aria-hidden="true"><label>Website<input type="text" tabIndex={-1} autoComplete="off" value={vals.website || ""} onChange={(e) => set("website", e.target.value)} /></label></div>
+          {TURNSTILE_SITE_KEY && <div ref={tsRef}></div>}
+          {formErr && <div className="cp-msg" id="form-msg" role="alert">{formErr}</div>}
           <div><button className="cp-btn" type="submit" disabled={busy}>{busy ? "Sending…" : "Submit application"}</button></div>
         </fieldset></form></>)}
+      </div>
+      {!done && (<aside className="cp-aside">
+        <div><p className="cp-eye">Your application</p><p style={{ marginTop: 8 }}>{doneCount} of {total} required answers done</p><div className="cp-bar"><i style={{ width: Math.round((doneCount / total) * 100) + "%" }}></i></div></div>
+        <div><p className="cp-eye">You are applying for</p>{picked.length ? <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>{picked.map((tr) => <li key={tr.id}>{tr.id}: {tr.rate}</li>)}</ul> : <p style={{ marginTop: 8 }}>Nothing chosen yet.</p>}</div>
+        <div><p className="cp-eye">What happens next</p><ol><li>We read your application.</li><li>Shortlisted people may be asked for two unpaid trial pieces.</li><li>Selected people get pay terms in writing.</li></ol></div>
+        <div><p className="cp-eye">Questions?</p><p style={{ marginTop: 8 }}>Email <a href={MAILTO} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>{MAIL}</a></p></div>
+      </aside>)}
     </div></section></Shell>);
 }
 
